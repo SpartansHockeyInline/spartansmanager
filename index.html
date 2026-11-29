@@ -1431,7 +1431,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
         <div class="card" style="border:1px solid var(--border);grid-column:1 / -1;">
           <div style="font-size:20px;margin-bottom:8px;">📝</div>
           <div style="font-weight:700;font-size:14px;margin-bottom:4px;">Documento su carta intestata</div>
-          <div style="font-size:12px;color:var(--text2);margin-bottom:12px;">Lettere, comunicazioni, dichiarazioni: scrivi il testo come vuoi. Il documento esce con la carta intestata dell'ASD (logo e dati di "La mia struttura"), il timbro e lo spazio per la firma del Presidente in fondo. Il testo non viene salvato nell'app: stampalo o salvalo in PDF.</div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:12px;">Lettere, comunicazioni, dichiarazioni: scrivi il testo come vuoi. Il documento esce con la carta intestata dell'ASD (lo stesso logo degli altri documenti e i dati di "La mia struttura"), il timbro e lo spazio per la firma del Presidente in fondo. Il testo non viene salvato nell'app: stampalo o salvalo in PDF.</div>
           <div class="fg" style="margin-bottom:8px;">
             <div class="fgroup s2"><label>Oggetto / titolo (facoltativo)</label><input class="fi" id="doc-libero-oggetto" placeholder="es. Comunicazione orari allenamenti"></div>
             <div class="fgroup s2"><label>Destinatario (facoltativo, uno per riga)</label><textarea class="fta" id="doc-libero-dest" style="min-height:52px;" placeholder="es. Spett.le Comune di …&#10;Ufficio Sport"></textarea></div>
@@ -7323,7 +7323,8 @@ function apriDocumentoLibero(){
   const indirizzo=[st.indirizzo,[st.cap,st.citta].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
   const contatti=[st.telefono?'Tel. '+st.telefono:'',st.email,st.pec?'PEC '+st.pec:'',st.web||st.sito].filter(Boolean).join(' · ');
   const fiscali=[st.cf?'C.F. '+st.cf:'',(st.piva&&st.piva!==st.cf)?'P.IVA '+st.piva:''].filter(Boolean).join(' · ');
-  const logo=(typeof st.logo==='string'&&/^data:image\/(png|jpe?g|gif|webp);base64,/i.test(st.logo))?st.logo:'';
+  // Logo secondario (versione per i documenti): è lo stesso disegno incorporato nei modulo_*.html, pubblicato come logo.svg
+  const logo=new URL('logo.svg',location.href).href;
   const w=window.open('','_blank');
   if(!w){toast('Il browser ha bloccato la nuova finestra: consenti i popup per questo sito','error');return;}
   w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -7332,13 +7333,13 @@ function apriDocumentoLibero(){
 :root{--red:#c0392b;--dark:#1a1a1a;}
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'Source Sans 3',Arial,sans-serif;font-size:12.5px;color:var(--dark);background:#fff;line-height:1.6;}
-.page{max-width:210mm;margin:0 auto;padding:12mm 16mm;}
+.page{max-width:210mm;margin:0 auto;padding:12mm 16mm;display:flex;flex-direction:column;}
 .header{display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--red);padding-bottom:10px;margin-bottom:22px;}
-.logo{max-height:64px;max-width:120px;object-fit:contain;flex-shrink:0;}
+.logo{width:55px;height:55px;object-fit:contain;flex-shrink:0;}
 .ht{font-family:'Oswald',sans-serif;font-size:20px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:1px;line-height:1.1;}
 .hcontact{font-size:10px;color:#777;margin-top:4px;line-height:1.5;}
 .luogo-data{text-align:right;margin-bottom:16px;}
-.dest{margin:0 0 18px auto;width:55%;white-space:pre-line;}
+.dest{margin:0 0 18px;white-space:pre-line;}
 .oggetto{font-weight:700;margin-bottom:14px;}
 .corpo{font-size:12.5px;line-height:1.7;word-wrap:break-word;}
 .corpo div{min-height:1em;}
@@ -7349,16 +7350,18 @@ body{font-family:'Source Sans 3',Arial,sans-serif;font-size:12.5px;color:var(--d
 .firma .ruolo{font-weight:700;font-size:12px;}
 .firma-line{border-bottom:1px solid var(--dark);height:48px;margin:0 10px 4px;}
 .firma .nome{font-size:11px;color:#444;}
-.footer{border-top:1px solid #ddd;padding-top:8px;margin-top:24px;font-size:10px;color:#999;text-align:center;break-inside:avoid;}
+.chiusura{margin-bottom:24px;}
+/* almeno un foglio A4: il piè di pagina scende in fondo anche con poco testo */
+.footer{border-top:1px solid #ddd;padding-top:8px;margin-top:auto;font-size:10px;color:#999;text-align:center;break-inside:avoid;}
 .print-btn{position:fixed;bottom:24px;right:24px;background:var(--red);color:#fff;border:none;padding:12px 24px;border-radius:30px;font-family:'Oswald',sans-serif;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 4px 16px rgba(192,57,43,.4);letter-spacing:1px;z-index:100;}
 @page{size:A4;margin:12mm 14mm;}
-@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}.page{max-width:none;margin:0;padding:0;}.no-print{display:none!important;}}
-@media screen{body{background:#eee;}.page{background:#fff;box-shadow:0 2px 20px rgba(0,0,0,.15);margin:20px auto;}}
+@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}.page{max-width:none;margin:0;padding:0;min-height:calc(297mm - 26mm);}.no-print{display:none!important;}}
+@media screen{body{background:#eee;}.page{background:#fff;box-shadow:0 2px 20px rgba(0,0,0,.15);margin:20px auto;min-height:297mm;}}
 </style></head><body>
 <button class="print-btn no-print" onclick="window.print()">🖨️ STAMPA / SALVA PDF</button>
 <div class="page">
   <div class="header">
-    ${logo?`<img class="logo" src="${logo}" alt="">`:''}
+    <img class="logo" src="${h(logo)}" alt="" onerror="this.remove()">
     <div style="flex:1;">
       <div class="ht">${h(st.nome||'Associazione Sportiva Dilettantistica')}</div>
       <div class="hcontact">${[indirizzo,contatti,fiscali].filter(Boolean).map(h).join('<br>')}</div>
