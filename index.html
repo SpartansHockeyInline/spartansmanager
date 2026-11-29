@@ -128,6 +128,13 @@ nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:6px 8px 60px;scrollbar-widt
 .fi::placeholder,.fta::placeholder{color:var(--text3);}
 .fsel option{background:var(--surface2);}
 .fta{resize:vertical;min-height:75px;}
+/* v6.9.7: editor del documento su carta intestata */
+.doclib-toolbar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;}
+.doclib-toolbar .btn{min-width:34px;justify-content:center;}
+.doclib-editor{min-height:240px;max-height:60vh;overflow-y:auto;line-height:1.6;white-space:normal;word-wrap:break-word;}
+.doclib-editor:empty::before{content:attr(data-placeholder);color:var(--text3);pointer-events:none;}
+.doclib-editor ul,.doclib-editor ol{margin:4px 0 4px 22px;}
+.doclib-editor p{margin:0 0 6px;}
 
 /* TABLE */
 .tw{overflow:auto;max-height:calc(100vh - 300px);border-radius:var(--radius);border:1px solid var(--border);}
@@ -488,7 +495,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
     <span class="dlabel" id="drive-label">Non connesso</span>
     <span class="presence-badge" id="presence-badge" style="display:none;" onclick="mostraPresenzaDettaglio()" title="Clicca per i dettagli"></span>
   </div>
-  <div id="app-footer" onclick="document.getElementById('modal-changelog').classList.add('open')" title="Clicca per vedere il changelog">Spartans Manager · v6.9.6 · Novembre 2026 ℹ️</div>
+  <div id="app-footer" onclick="document.getElementById('modal-changelog').classList.add('open')" title="Clicca per vedere il changelog">Spartans Manager · v6.9.7 · Novembre 2026 ℹ️</div>
   <div class="dacts">
     <span id="live-indicator" style="display:none;font-size:11px;color:var(--blue);"><span class="live-pulse"></span>Aggiornamento...</span>
     <button onclick="driveForceSave()" id="btn-drive-save" style="display:none">💾 Salva ora</button>
@@ -1421,6 +1428,34 @@ tbody td{padding:10px 13px;vertical-align:middle;}
           <input class="fi" id="doc-attestato-al" type="date" style="margin-bottom:8px;" placeholder="Data fine periodo">
           <button class="btn btn-p btn-sm" style="width:100%;" onclick="apriDocumento('attestatoFrequenza')">📄 Genera documento</button>
         </div>
+        <div class="card" style="border:1px solid var(--border);grid-column:1 / -1;">
+          <div style="font-size:20px;margin-bottom:8px;">📝</div>
+          <div style="font-weight:700;font-size:14px;margin-bottom:4px;">Documento su carta intestata</div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:12px;">Lettere, comunicazioni, dichiarazioni: scrivi il testo come vuoi. Il documento esce con la carta intestata dell'ASD (logo e dati di "La mia struttura"), il timbro e lo spazio per la firma del Presidente in fondo. Il testo non viene salvato nell'app: stampalo o salvalo in PDF.</div>
+          <div class="fg" style="margin-bottom:8px;">
+            <div class="fgroup s2"><label>Oggetto / titolo (facoltativo)</label><input class="fi" id="doc-libero-oggetto" placeholder="es. Comunicazione orari allenamenti"></div>
+            <div class="fgroup s2"><label>Destinatario (facoltativo, uno per riga)</label><textarea class="fta" id="doc-libero-dest" style="min-height:52px;" placeholder="es. Spett.le Comune di …&#10;Ufficio Sport"></textarea></div>
+            <div class="fgroup"><label>Luogo</label><input class="fi" id="doc-libero-luogo" placeholder="vuoto = città dell'ASD"></div>
+            <div class="fgroup"><label>Data (vuoto = oggi)</label><input class="fi" id="doc-libero-data" type="date"></div>
+          </div>
+          <div class="doclib-toolbar" role="toolbar" aria-label="Formattazione testo">
+            <button type="button" class="btn btn-sm" title="Grassetto" onmousedown="event.preventDefault()" onclick="docLiberoCmd('bold')"><b>G</b></button>
+            <button type="button" class="btn btn-sm" title="Corsivo" onmousedown="event.preventDefault()" onclick="docLiberoCmd('italic')"><i>C</i></button>
+            <button type="button" class="btn btn-sm" title="Sottolineato" onmousedown="event.preventDefault()" onclick="docLiberoCmd('underline')"><u>S</u></button>
+            <button type="button" class="btn btn-sm" title="Elenco puntato" onmousedown="event.preventDefault()" onclick="docLiberoCmd('insertUnorderedList')">• Elenco</button>
+            <button type="button" class="btn btn-sm" title="Elenco numerato" onmousedown="event.preventDefault()" onclick="docLiberoCmd('insertOrderedList')">1. Elenco</button>
+            <button type="button" class="btn btn-sm" title="Allinea a sinistra" onmousedown="event.preventDefault()" onclick="docLiberoCmd('justifyLeft')">⬅</button>
+            <button type="button" class="btn btn-sm" title="Centra" onmousedown="event.preventDefault()" onclick="docLiberoCmd('justifyCenter')">↔</button>
+            <button type="button" class="btn btn-sm" title="Allinea a destra" onmousedown="event.preventDefault()" onclick="docLiberoCmd('justifyRight')">➡</button>
+            <button type="button" class="btn btn-sm" title="Giustifica" onmousedown="event.preventDefault()" onclick="docLiberoCmd('justifyFull')">☰</button>
+            <button type="button" class="btn btn-sm" title="Togli la formattazione dal testo selezionato" onmousedown="event.preventDefault()" onclick="docLiberoCmd('removeFormat')">✕ Formato</button>
+          </div>
+          <div class="fta doclib-editor" id="doc-libero-testo" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Testo del documento" data-placeholder="Scrivi qui il testo del documento…" onpaste="docLiberoIncolla(event)"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button class="btn btn-p btn-sm" style="flex:1;min-width:180px;" onclick="apriDocumentoLibero()">📄 Genera documento</button>
+            <button type="button" class="btn btn-sm" onclick="svuotaDocumentoLibero()">🗑️ Svuota</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -2015,6 +2050,13 @@ tbody td{padding:10px 13px;vertical-align:middle;}
   <div class="modal wide">
     <div class="mh"><div class="mt">📋 Changelog — Spartans Manager</div><button class="mc" onclick="closeModal('modal-changelog')">✕</button></div>
     <div class="mb" style="max-height:70vh;overflow-y:auto;">
+
+      <div class="cl-entry">
+        <div class="cl-ver">v6.9.7 · Novembre 2026</div>
+        <div class="cl-section">Novità — Documento su carta intestata</div>
+        <div class="cl-item"><strong>Nuovo generatore in «Genera documenti»</strong>: scrivi lettere, comunicazioni o dichiarazioni con testo libero (grassetto, corsivo, sottolineato, elenchi, allineamento). Il documento esce con la carta intestata dell'ASD (logo e dati di <em>La mia struttura</em>), luogo e data, destinatario e oggetto facoltativi, e in fondo il timbro e lo spazio per la firma del Presidente.</div>
+        <div class="cl-item"><strong>Nessun salvataggio</strong> — il testo non viene salvato nell'app: si stampa o si salva in PDF dalla finestra del documento. Il testo incollato da altre pagine arriva senza formattazione.</div>
+      </div>
 
       <div class="cl-entry">
         <div class="cl-ver">v6.9.6 · Novembre 2026</div>
@@ -3121,7 +3163,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 <input type="file" id="import-input" accept=".json" style="display:none;" onchange="handleImport(event)">
 <script>
 // ═══ DB ═══════════════════════════════════════════════════
-const APP_VERSION = 'v6.9.6 · Novembre 2026';
+const APP_VERSION = 'v6.9.7 · Novembre 2026';
 // Data locale 'YYYY-MM-DD' (NON UTC): toISOString() tra 00:00 e 02:00 ora italiana restituirebbe il giorno prima.
 // Usare questa per "oggi"; toISOString() resta corretto solo per i timestamp (creato, ts) e per date derivate da stringhe ISO.
 function oggiLocale(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -7203,6 +7245,148 @@ function annullaRicevuta(ricevutaId){
   r.annullata=true;r.motivoAnnullo=motivo.trim();r.dataAnnullo=oggiLocale();
   saveDB();renderRegistroRicevute();toast('Ricevuta annullata','success');
 }
+// ═══ DOCUMENTO SU CARTA INTESTATA (v6.9.7) ═══════════════
+// Testo libero scritto nell'app e stampato con intestazione dell'ASD, timbro e firma del Presidente.
+// Non scrive nulla nel DB: il testo resta solo nell'editor finché la pagina è aperta.
+function docLiberoCmd(cmd){
+  const ed=document.getElementById('doc-libero-testo');if(!ed)return;
+  ed.focus();
+  try{document.execCommand(cmd,false,null);}catch(e){}
+}
+function docLiberoIncolla(e){
+  // Incolla solo testo semplice: niente stili, immagini o script copiati da altre pagine
+  e.preventDefault();
+  const t=(e.clipboardData||window.clipboardData)?.getData('text/plain')||'';
+  if(!t)return;
+  let ok=false;try{ok=document.execCommand('insertText',false,t);}catch(err){}
+  if(!ok){
+    const sel=window.getSelection();if(!sel||!sel.rangeCount)return;
+    const r=sel.getRangeAt(0);r.deleteContents();const n=document.createTextNode(t);r.insertNode(n);
+    r.setStartAfter(n);r.collapse(true);sel.removeAllRanges();sel.addRange(r);
+  }
+}
+// Il contenuto dell'editor finisce in una nuova finestra dell'app: si tengono solo i tag di
+// formattazione ammessi (e l'allineamento), tutto il resto viene tolto o ridotto a testo.
+const DOCLIB_TAG_OK={B:'b',STRONG:'b',I:'i',EM:'i',U:'u',P:'div',DIV:'div',BR:'br',UL:'ul',OL:'ol',LI:'li'};
+const DOCLIB_TAG_VIA=/^(SCRIPT|STYLE|IFRAME|FRAME|OBJECT|EMBED|LINK|META|BASE|SVG|MATH|TEMPLATE|NOSCRIPT|IMG|PICTURE|VIDEO|AUDIO|CANVAS|FORM|INPUT|BUTTON|SELECT|TEXTAREA)$/;
+function pulisciHtmlDocLibero(html){
+  const src=document.createElement('template');src.innerHTML=html||'';
+  const out=document.createElement('div');
+  const copia=(nodo,dest)=>{
+    nodo.childNodes.forEach(n=>{
+      if(n.nodeType===3){dest.appendChild(document.createTextNode(n.nodeValue));return;}
+      if(n.nodeType!==1)return;
+      const tag=n.tagName.toUpperCase();
+      if(DOCLIB_TAG_VIA.test(tag))return;
+      const nome=DOCLIB_TAG_OK[tag];
+      if(!nome){copia(n,dest);return;} // span, font, a...: resta solo il testo
+      const el=document.createElement(nome);
+      if(nome==='div'||nome==='li'){
+        const al=((n.style&&n.style.textAlign)||n.getAttribute('align')||'').toLowerCase();
+        if(/^(left|center|right|justify)$/.test(al))el.style.textAlign=al;
+      }
+      dest.appendChild(el);
+      if(nome!=='br')copia(n,el);
+    });
+  };
+  copia(src.content,out);
+  return out.innerHTML;
+}
+// Timbro rettangolare con i dati dell'ASD, come nei modulo_*.html (qui con i valori escapati)
+function timbroAsdSvg(st){
+  const h=htmlTesto;
+  const capCitta=[st.cap,st.citta].filter(Boolean).join(' - ');
+  const righe=[(st.nome||'').toUpperCase(),st.indirizzo||'',capCitta,st.telefono?'Tel. '+st.telefono:'',
+    (st.cf||st.piva)?'C.F. e P.IVA: '+(st.cf||st.piva):''].filter(r=>String(r).trim()!=='');
+  if(!righe.length)return '';
+  const svgH=16+righe.length*13+10;
+  let svg='<svg xmlns="http://www.w3.org/2000/svg" width="200" height="'+svgH+'" viewBox="0 0 200 '+svgH+'">';
+  svg+='<rect x="2" y="2" width="196" height="'+(svgH-4)+'" rx="5" ry="5" fill="none" stroke="#1a3a6e" stroke-width="2"/>';
+  righe.forEach((r,i)=>{
+    svg+='<text x="100" y="'+(15+i*13)+'" text-anchor="middle" font-family="Arial" font-size="'+(i===0?'10':'8.5')+'"'+(i===0?' font-weight="bold"':'')+' fill="#1a3a6e">'+h(r)+'</text>';
+  });
+  return svg+'</svg>';
+}
+function apriDocumentoLibero(){
+  const ed=document.getElementById('doc-libero-testo');
+  if(!ed||!ed.textContent.trim()){toast('Scrivi il testo del documento','error');return;}
+  const st=DB.struttura||{};
+  const h=htmlTesto;
+  const val=id=>(document.getElementById(id)?.value||'').trim();
+  const corpo=pulisciHtmlDocLibero(ed.innerHTML);
+  const oggetto=val('doc-libero-oggetto');
+  const dest=val('doc-libero-dest');
+  const luogo=val('doc-libero-luogo')||st.citta||'';
+  const data=formatDate(val('doc-libero-data')||oggiLocale());
+  const _pres=trovaConsigliere('Presidente');
+  const presidente=_pres?`${_pres.nome||''} ${_pres.cognome||''}`.trim():(st.presidente||'');
+  const indirizzo=[st.indirizzo,[st.cap,st.citta].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+  const contatti=[st.telefono?'Tel. '+st.telefono:'',st.email,st.pec?'PEC '+st.pec:'',st.web||st.sito].filter(Boolean).join(' · ');
+  const fiscali=[st.cf?'C.F. '+st.cf:'',(st.piva&&st.piva!==st.cf)?'P.IVA '+st.piva:''].filter(Boolean).join(' · ');
+  const logo=(typeof st.logo==='string'&&/^data:image\/(png|jpe?g|gif|webp);base64,/i.test(st.logo))?st.logo:'';
+  const w=window.open('','_blank');
+  if(!w){toast('Il browser ha bloccato la nuova finestra: consenti i popup per questo sito','error');return;}
+  w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${h(oggetto||'Documento')}${st.nome?' — '+h(st.nome):''}</title>
+<style>@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Source+Sans+3:wght@300;400;600;700&display=swap');
+:root{--red:#c0392b;--dark:#1a1a1a;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Source Sans 3',Arial,sans-serif;font-size:12.5px;color:var(--dark);background:#fff;line-height:1.6;}
+.page{max-width:210mm;margin:0 auto;padding:12mm 16mm;}
+.header{display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--red);padding-bottom:10px;margin-bottom:22px;}
+.logo{max-height:64px;max-width:120px;object-fit:contain;flex-shrink:0;}
+.ht{font-family:'Oswald',sans-serif;font-size:20px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:1px;line-height:1.1;}
+.hcontact{font-size:10px;color:#777;margin-top:4px;line-height:1.5;}
+.luogo-data{text-align:right;margin-bottom:16px;}
+.dest{margin:0 0 18px auto;width:55%;white-space:pre-line;}
+.oggetto{font-weight:700;margin-bottom:14px;}
+.corpo{font-size:12.5px;line-height:1.7;word-wrap:break-word;}
+.corpo div{min-height:1em;}
+.corpo ul,.corpo ol{margin:4px 0 6px 22px;}
+.chiusura{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:end;margin-top:30px;break-inside:avoid;page-break-inside:avoid;}
+.timbro{display:flex;align-items:center;justify-content:center;min-height:105px;}
+.firma{text-align:center;}
+.firma .ruolo{font-weight:700;font-size:12px;}
+.firma-line{border-bottom:1px solid var(--dark);height:48px;margin:0 10px 4px;}
+.firma .nome{font-size:11px;color:#444;}
+.footer{border-top:1px solid #ddd;padding-top:8px;margin-top:24px;font-size:10px;color:#999;text-align:center;break-inside:avoid;}
+.print-btn{position:fixed;bottom:24px;right:24px;background:var(--red);color:#fff;border:none;padding:12px 24px;border-radius:30px;font-family:'Oswald',sans-serif;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 4px 16px rgba(192,57,43,.4);letter-spacing:1px;z-index:100;}
+@page{size:A4;margin:12mm 14mm;}
+@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}.page{max-width:none;margin:0;padding:0;}.no-print{display:none!important;}}
+@media screen{body{background:#eee;}.page{background:#fff;box-shadow:0 2px 20px rgba(0,0,0,.15);margin:20px auto;}}
+</style></head><body>
+<button class="print-btn no-print" onclick="window.print()">🖨️ STAMPA / SALVA PDF</button>
+<div class="page">
+  <div class="header">
+    ${logo?`<img class="logo" src="${logo}" alt="">`:''}
+    <div style="flex:1;">
+      <div class="ht">${h(st.nome||'Associazione Sportiva Dilettantistica')}</div>
+      <div class="hcontact">${[indirizzo,contatti,fiscali].filter(Boolean).map(h).join('<br>')}</div>
+    </div>
+  </div>
+  <div class="luogo-data">${luogo?h(luogo)+', ':''}${h(data)}</div>
+  ${dest?`<div class="dest">${h(dest)}</div>`:''}
+  ${oggetto?`<div class="oggetto">Oggetto: ${h(oggetto)}</div>`:''}
+  <div class="corpo">${corpo}</div>
+  <div class="chiusura">
+    <div class="timbro">${timbroAsdSvg(st)}</div>
+    <div class="firma">
+      <div class="ruolo">Il Presidente</div>
+      <div class="firma-line"></div>
+      <div class="nome">${h(presidente)||'&nbsp;'}</div>
+    </div>
+  </div>
+  <div class="footer">${h(st.nome||'')}${st.nome?' · ':''}Documento generato da Spartans Manager</div>
+</div>
+</body></html>`);
+  w.document.close();w.focus();
+}
+function svuotaDocumentoLibero(){
+  const ed=document.getElementById('doc-libero-testo');
+  if(ed&&ed.textContent.trim()&&!confirm('Cancellare il testo del documento?'))return;
+  ['doc-libero-oggetto','doc-libero-dest','doc-libero-luogo','doc-libero-data'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  if(ed)ed.innerHTML='';
+}
 function apriDocumento(tipo){
   const stagione=getStagioneCorrente()?.label||'';
   const anno=new Date().getFullYear().toString();
@@ -8839,6 +9023,7 @@ const GUIDA_VOCI=[
   {cat:'💰 Amministrazione',titolo:'Registrare un abbonamento o una quota gratuita',testo:'Per registrare un pagamento a zero euro (es. borsa di studio, quota omaggio) inserisci "0" nel campo importo di una nuova entrata: ora è accettato (prima veniva rifiutato come "dato mancante"). Non essendoci un incasso da documentare, un\'entrata a €0 non fa scattare la proposta automatica di generare una ricevuta: l\'esonero dal pagamento resta comunque tracciato qui in Amministrazione, ma va formalizzato a parte (es. con una delibera del Consiglio Direttivo), non con una ricevuta numerata. Perché lo stato pagamenti mensili dell\'atleta risulti "in regola" automaticamente, conviene inoltre creare un piano dedicato con prezzo 0 in Abbonamenti (es. "Quota omaggio") e assegnarlo all\'atleta dal campo Abbonamento nella sua scheda: a quel punto l\'app non calcola più nulla di dovuto per lui, indipendentemente dalle entrate registrate.',tag:'quota gratuita omaggio borsa di studio abbonamento zero esonero delibera'},
   {cat:'✅ Presenze',titolo:'Registro storico presenze — vista su tutti i corsi',testo:'Aprendo Presenze → Storico, l\'elenco mostra di default le sessioni di TUTTI i corsi insieme (con una colonna Corso per distinguerle), invece di richiedere prima di scegliere un corso specifico. Puoi comunque restringere la vista a un singolo corso dal menu a tendina in alto.',tag:'storico presenze tutti i corsi vista aggregata'},
   {cat:'👤 Anagrafiche',titolo:'Collegare un documento salvato su Google Drive',testo:'Nel tab Documenti della scheda atleta, oltre al pulsante "📎 Allega file" (per caricare un file direttamente nell\'app), c\'è ora un campo per incollare il link di un documento già salvato su Google Drive e collegarlo con "➕ Collega link" — utile per moduli scansionati o firmati con strumenti esterni (es. DocHub, Adobe), senza dover scaricare e ricaricare il file.',tag:'documenti drive link atleta scheda allegato collegamento'},
+  {cat:'📄 Documenti',titolo:'Scrivere un documento su carta intestata',testo:'Vai su Genera documenti → "📝 Documento su carta intestata". Scrivi il testo come preferisci: con i pulsanti sopra il riquadro metti grassetto, corsivo, sottolineato, elenchi puntati o numerati e scegli l\'allineamento. Oggetto e destinatario sono facoltativi; il luogo, se vuoto, è la città dell\'ASD e la data, se vuota, è oggi. Premi "Genera documento": si apre il documento con logo e dati dell\'associazione (da La mia struttura), il timbro e lo spazio per la firma del Presidente (preso dal Consiglio Direttivo). Il testo non viene salvato nell\'app: stampalo o salvalo in PDF. Se incolli testo da un\'altra pagina arriva senza formattazione.',tag:'carta intestata lettera comunicazione dichiarazione testo libero timbro firma presidente documento'},
   {cat:'📄 Documenti',titolo:'Generare la certificazione per il 730',testo:'Vai su Genera Documenti → Certificazione quota (730). Seleziona l\'atleta e il documento si pre-compila con i dati anagrafici, la tessera ASD e i dati del genitore. Stampalo e firmalo.',tag:'730 certificazione fiscale documento'},
   {cat:'📄 Documenti',titolo:'Generare la giustificazione scolastica',testo:'Vai su Genera Documenti → Giustificazione scolastica. Seleziona l\'atleta, inserisci il nome dell\'evento e le date di assenza. Il documento viene pre-compilato con i dati dell\'atleta e del genitore.',tag:'giustificazione scuola assenza documento'},
   {cat:'✉️ Comunicazioni',titolo:'Inviare una email a tutti gli atleti',testo:'Vai su Comunicazioni → seleziona i destinatari (o clicca "Seleziona tutti") → scrivi oggetto e messaggio → clicca "📧 Apri Gmail (BCC)". Si apre Gmail con tutti i destinatari in copia nascosta usando l\'account email configurato in "La mia struttura".',tag:'email comunicazione atleti gmail inviare'},
@@ -9546,7 +9731,7 @@ async function fbLoadData(){
       await fbSaveNow();
     }
     // Mostra changelog se versione aggiornata
-    const CURRENT_VER='6.9.6';
+    const CURRENT_VER='6.9.7';
     if(localStorage.getItem('sm_last_version')!==CURRENT_VER){
       setTimeout(()=>{
         document.getElementById('modal-changelog')?.classList.add('open');

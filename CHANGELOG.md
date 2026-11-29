@@ -2,6 +2,17 @@
 
 ---
 
+## v6.9.7 · Novembre 2026
+
+### Novità — Documento su carta intestata
+- Nuova card **«📝 Documento su carta intestata»** in Genera documenti: oggetto e destinatario facoltativi, luogo (vuoto = città dell'ASD), data (vuota = `oggiLocale()`), editor `contenteditable` con barra di formattazione (grassetto, corsivo, sottolineato, elenchi, allineamento, togli formato) tramite **`docLiberoCmd()`**.
+- **`apriDocumentoLibero()`** apre una nuova finestra (come Prima nota e Rendiconto) con carta intestata: logo da `DB.struttura.logo` (solo data URL immagine png/jpg/gif/webp), nome, indirizzo, contatti (tel., email, PEC, sito), C.F./P.IVA; in fondo il timbro (**`timbroAsdSvg()`**, stesso disegno dei `modulo_*.html` ma con valori escapati) e la riga di firma del Presidente (`trovaConsigliere('Presidente')`, con fallback a `struttura.presidente`). Pulsante «Stampa / Salva PDF», A4 con `@page` come gli altri documenti.
+- Sicurezza: **`pulisciHtmlDocLibero()`** tiene solo `b/i/u/div/br/ul/ol/li` e l'allineamento, toglie script, stili, immagini, form e simili e riduce a testo tutti gli altri tag; **`docLiberoIncolla()`** incolla solo testo semplice. Tutti i dati dell'ASD passano da `htmlTesto()`.
+- Nessuna modifica al formato di `DB` e nessuna scrittura su Firebase: il testo resta solo nell'editor finché la pagina è aperta (pulsante «🗑️ Svuota» per ricominciare).
+- Guida in-app: nuova voce «Scrivere un documento su carta intestata».
+
+---
+
 ## v6.9.6 · Novembre 2026
 
 ### Novità — Apri i documenti collegati con un clic
