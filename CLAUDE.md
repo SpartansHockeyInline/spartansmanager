@@ -13,6 +13,7 @@ Gestionale web (PWA) per ASD sportive, nato per ASD Spartans Hockey Inline e com
 - Workflow GitHub Actions:
   - `sync-calendario.yml` + `.github/scripts/sync_calendario.py`: sincronizza gli eventi con Google Calendar (cron orario). Python 3.12, secrets `FIREBASE_SA_JSON` e `GOOGLE_SA_JSON`. Log pubblici: stampare solo conteggi, mai nomi/titoli.
   - `fisr-comunicati.yml` + `.github/scripts/fisr_comunicati.mjs`: ogni 2 ore scarica i comunicati FISR in `fisr-comunicati.json` (letto dall'app dal proprio sito) e lo committa su `main` con messaggi `chore: aggiorna comunicati FISR [skip ci]`. Per questo `main` avanza spesso da solo: fare `git pull` prima di lavorare e prima di ogni push, e non modificare a mano `fisr-comunicati.json`.
+  - Lo stesso workflow esegue `.github/scripts/fisr_notifica.py`: email riepilogativa dei comunicati nuovi a un solo destinatario (secrets `FISR_MAIL_USER`, `FISR_MAIL_APP_PASSWORD`, facoltativo `FISR_MAIL_DEST`). `fisr-notificati.json` tiene l'elenco di quelli già notificati: non modificarlo a mano.
 - Deploy: GitHub Pages (`/spartansmanager/`).
 - `brochure_spartans_manager.html`: pagina di presentazione commerciale (non è l'app).
 
