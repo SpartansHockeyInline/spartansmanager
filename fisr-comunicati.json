@@ -1,10 +1,16 @@
 {
  "versione": 1,
- "aggiornato": "2026-11-29T03:07:13.716Z",
+ "aggiornato": "2026-11-30T15:51:43.375Z",
  "generali": {
   "2026-27": {
    "url": "https://www.fisr.it/hockey-inline/comunicati-ufficiali/category/621-2026-27.html",
    "comunicati": [
+    {
+     "id": "029",
+     "titolo": "CU 029 - TROFEO DELLE REGIONI GIOVANILE 2026/2027",
+     "url": "https://www.fisr.it/hockey-inline/comunicati-ufficiali/category/621-2026-27.html?download=13655:cu-029-trofeo-delle-regioni-giovanile-2026-2027",
+     "data": "2026-11-30"
+    },
     {
      "id": "028",
      "titolo": "CU 028 - STRANIERI AUTORIZZATI A SCENDERE IN CAMPO IN ATTIVITA’ SENIOR",
@@ -7362,6 +7368,18 @@
   "2026-27": {
    "url": "https://www.fisr.it/hockey-inline/comunicati-uff-campionati/category/622-2026-27.html",
    "comunicati": [
+    {
+     "id": "012",
+     "titolo": "CUC 012 - CAMPIONATO FEMMINILE – CALENDARIO PLAY OFF",
+     "url": "https://www.fisr.it/hockey-inline/comunicati-uff-campionati/category/622-2026-27.html?download=13654:cuc-012-campionato-femminile-%E2%80%93-calendario-play-off",
+     "data": "2026-11-30"
+    },
+    {
+     "id": "011",
+     "titolo": "CUC 011 - COPPA ITALIA FEMMINILE – RISULTATI FASE PRELIMINARE",
+     "url": "https://www.fisr.it/hockey-inline/comunicati-uff-campionati/category/622-2026-27.html?download=13653:cuc-011-coppa-italia-femminile-%E2%80%93-risultati-fase-preliminare",
+     "data": "2026-11-30"
+    },
     {
      "id": "010",
      "titolo": "CUC 010 - COPPA ITALIA – CALENDARIO TERZA FASE",
