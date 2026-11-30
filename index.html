@@ -495,7 +495,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
     <span class="dlabel" id="drive-label">Non connesso</span>
     <span class="presence-badge" id="presence-badge" style="display:none;" onclick="mostraPresenzaDettaglio()" title="Clicca per i dettagli"></span>
   </div>
-  <div id="app-footer" onclick="document.getElementById('modal-changelog').classList.add('open')" title="Clicca per vedere il changelog">Spartans Manager · v6.9.7 · Novembre 2026 ℹ️</div>
+  <div id="app-footer" onclick="document.getElementById('modal-changelog').classList.add('open')" title="Clicca per vedere il changelog">Spartans Manager · v6.9.8 · Novembre 2026 ℹ️</div>
   <div class="dacts">
     <span id="live-indicator" style="display:none;font-size:11px;color:var(--blue);"><span class="live-pulse"></span>Aggiornamento...</span>
     <button onclick="driveForceSave()" id="btn-drive-save" style="display:none">💾 Salva ora</button>
@@ -1592,7 +1592,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
           <div class="fgroup"><label>Telefono</label><input class="fi" id="m-s-tel"></div>
           <div class="fgroup"><label>Email</label><input class="fi" id="m-s-email" type="email"></div>
           <div class="fgroup"><label>Corso/Squadra</label><select class="fsel" id="m-s-corso"><option value="">— Nessuno —</option></select></div>
-          <div class="fgroup"><label>Macrogruppo</label><select class="fsel" id="m-s-macrogruppo"><option value="">— Nessuno —</option></select></div>
+          <div class="fgroup s2"><label>Macrogruppi (puoi sceglierne più di uno)</label><div id="m-s-macrogruppi" style="display:flex;flex-wrap:wrap;gap:6px 14px;max-height:120px;overflow-y:auto;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13px;"></div></div>
           <div class="fgroup"><label>N° Maglia</label><input class="fi" id="m-s-maglia" type="number"></div>
           <div class="fgroup">
             <label>Abbonamento</label>
@@ -2050,6 +2050,12 @@ tbody td{padding:10px 13px;vertical-align:middle;}
   <div class="modal wide">
     <div class="mh"><div class="mt">📋 Changelog — Spartans Manager</div><button class="mc" onclick="closeModal('modal-changelog')">✕</button></div>
     <div class="mb" style="max-height:70vh;overflow-y:auto;">
+
+      <div class="cl-entry">
+        <div class="cl-ver">v6.9.8 · Novembre 2026</div>
+        <div class="cl-section">Novità — Più macrogruppi per atleta</div>
+        <div class="cl-item"><strong>Scheda atleta</strong>: al posto del menu a scelta singola ci sono le caselle di spunta, quindi un atleta può stare in più macrogruppi. Filtro e conteggi in Anagrafiche ne tengono conto. Le assegnazioni già fatte restano.</div>
+      </div>
 
       <div class="cl-entry">
         <div class="cl-ver">v6.9.7 · Novembre 2026</div>
@@ -3163,7 +3169,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 <input type="file" id="import-input" accept=".json" style="display:none;" onchange="handleImport(event)">
 <script>
 // ═══ DB ═══════════════════════════════════════════════════
-const APP_VERSION = 'v6.9.7 · Novembre 2026';
+const APP_VERSION = 'v6.9.8 · Novembre 2026';
 // Data locale 'YYYY-MM-DD' (NON UTC): toISOString() tra 00:00 e 02:00 ora italiana restituirebbe il giorno prima.
 // Usare questa per "oggi"; toISOString() resta corretto solo per i timestamp (creato, ts) e per date derivate da stringhe ISO.
 function oggiLocale(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -3387,9 +3393,7 @@ function openModalSocio(id=null){
   document.getElementById('modal-socio').querySelectorAll('input,textarea,select').forEach(el=>{if(el.tagName==='SELECT')el.selectedIndex=0;else el.value='';});
   document.getElementById('m-s-foto-wrap').innerHTML='<span id="m-s-foto-initials">?</span>';
   populateCorseSel();
-  // Popola macrogruppi
-  const sm=document.getElementById('m-s-macrogruppo');
-  if(sm)sm.innerHTML='<option value="">— Nessuno —</option>'+(DB.macrogruppi||[]).map(mg=>`<option value="${mg.id}">${mg.nome}</option>`).join('');
+  renderMacrogruppiAtleta();
   showSocioTab('anagrafica');
   renderTempDocs();renderPeriodiInattivita();renderAbbigliamentoAtleta();
   if(id){
@@ -3398,7 +3402,7 @@ function openModalSocio(id=null){
       const map={nome:'m-s-nome',cognome:'m-s-cognome',email:'m-s-email',tel:'m-s-tel',nascita:'m-s-nascita',cf:'m-s-cf',luogo:'m-s-luogo',sesso:'m-s-sesso',indirizzo:'m-s-indirizzo',tipologia:'m-s-tipologia',stato:'m-s-stato',maglia:'m-s-maglia',altezza:'m-s-altezza',peso:'m-s-peso',tGuanti:'m-s-t-guanti',tGinocchiere:'m-s-t-ginocchiere',tGomitiere:'m-s-t-gomitiere',tAbbigliamento:'m-s-t-abbigliamento',tPattini:'m-s-t-pattini',tCircTesta:'m-s-t-circtesta',tLungMano:'m-s-t-lung-mano',tLungPiede:'m-s-t-lung-piede',tesseraAsd:'m-s-tessera-asd',tesseraAsdScad:'m-s-tessera-asd-scad',tesseraFisr:'m-s-tessera-fisr',tesseraFisrScad:'m-s-tessera-fisr-scad',assicurazione:'m-s-assicurazione',assicurazioneScad:'m-s-assicurazione-scad',assicurazioneEnte:'m-s-assicurazione-ente',assicurazionePolizza:'m-s-assicurazione-polizza',visitaTipo:'m-s-visita-tipo',visitaScad:'m-s-visita-scad',visitaMedico:'m-s-visita-medico',visitaAllegato:'m-s-visita-allegato',allergie:'m-s-allergie',farmaci:'m-s-farmaci',noteMediche:'m-s-note-mediche',g1Nome:'m-s-g1-nome',g1Cognome:'m-s-g1-cognome',g1Rapporto:'m-s-g1-rapporto',g1Cf:'m-s-g1-cf',g1Tel:'m-s-g1-tel',g1Email:'m-s-g1-email',g2Nome:'m-s-g2-nome',g2Cognome:'m-s-g2-cognome',g2Rapporto:'m-s-g2-rapporto',g2Cf:'m-s-g2-cf',g2Tel:'m-s-g2-tel',g2Email:'m-s-g2-email',privacyAllegato:'m-s-privacy-allegato',iscrizioneAllegato:'m-s-iscrizione-allegato',docTipo:'m-s-doc-tipo',docNumero:'m-s-doc-numero',docScadenza:'m-s-doc-scadenza',note:'m-s-note'};
       Object.entries(map).forEach(([k,v])=>{const el=document.getElementById(v);if(el&&s[k]!==undefined)el.value=s[k];});
       if(s.corsoId)document.getElementById('m-s-corso').value=s.corsoId;
-      if(s.macrogruppoId&&sm)sm.value=s.macrogruppoId;
+      renderMacrogruppiAtleta(getMacrogruppiSocio(s));
       if(s.foto){document.getElementById('m-s-foto-wrap').innerHTML=`<img src="${s.foto}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;} 
       tempFoto=s.foto||'';tempDocs=s.documenti?JSON.parse(JSON.stringify(s.documenti)):[];
       tempPeriodiInattivita=s.periodiInattivita?JSON.parse(JSON.stringify(s.periodiInattivita)):[];
@@ -3666,8 +3670,8 @@ function saveSocio(){if(_isDemo){toast("🎭 Modalità demo — sola lettura","w
   if(!nome||!cognome){toast('Nome e cognome obbligatori','error');return;}
   const corsoId=document.getElementById('m-s-corso').value;
   const corso=corsoId?DB.corsi.find(x=>x.id===corsoId):null;
-  const macrogruppoId=document.getElementById('m-s-macrogruppo')?.value||'';
-  const mg=macrogruppoId?(DB.macrogruppi||[]).find(x=>x.id===macrogruppoId):null;
+  const macrogruppiIds=[...document.querySelectorAll('#m-s-macrogruppi input:checked')].map(c=>c.value);
+  const mgScelti=(DB.macrogruppi||[]).filter(x=>macrogruppiIds.includes(x.id));
   const g=id=>document.getElementById(id)?.value||'';
   const obj={
     id:editingId||uid(),nome,cognome,
@@ -3677,7 +3681,8 @@ function saveSocio(){if(_isDemo){toast("🎭 Modalità demo — sola lettura","w
     indirizzo:g('m-s-indirizzo'),
     tipologia:g('m-s-tipologia'),stato:g('m-s-stato'),
     corsoId,corsoNome:corso?.nome||'',
-    macrogruppoId,macrogruppoNome:mg?.nome||'',
+    // macrogruppoId/macrogruppoNome restano per compatibilità con i dati precedenti
+    macrogruppiIds,macrogruppoId:macrogruppiIds[0]||'',macrogruppoNome:mgScelti.map(x=>x.nome).join(', '),
     maglia:g('m-s-maglia'),
     altezza:g('m-s-altezza'),peso:g('m-s-peso'),
     tGuanti:g('m-s-t-guanti'),tGinocchiere:g('m-s-t-ginocchiere'),
@@ -4031,6 +4036,18 @@ function aggiungiUscitaStaff(){
 }
 
 // ═══ MACROGRUPPI ══════════════════════════════════════════
+// Macrogruppi di un atleta. I dati salvati prima della v6.9.8 hanno solo macrogruppoId.
+// (Firebase non conserva gli array vuoti: in quel caso anche macrogruppoId è vuoto.)
+function getMacrogruppiSocio(s){
+  if(Array.isArray(s.macrogruppiIds))return s.macrogruppiIds;
+  return s.macrogruppoId?[s.macrogruppoId]:[];
+}
+function renderMacrogruppiAtleta(selezionati=[]){
+  const cont=document.getElementById('m-s-macrogruppi');
+  if(!cont)return;
+  const lista=DB.macrogruppi||[];
+  cont.innerHTML=lista.length?lista.map(mg=>`<label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;font-weight:400;color:var(--text);letter-spacing:0;"><input type="checkbox" value="${htmlTesto(mg.id)}"${selezionati.includes(mg.id)?' checked':''}>${htmlTesto(mg.nome)}</label>`).join(''):'<span style="color:var(--text3);">Nessun macrogruppo creato</span>';
+}
 function openModalMacrogruppo(id=null){
   editingId=id;
   document.getElementById('modal-mg-title').textContent=id?'Modifica macrogruppo':'Nuovo macrogruppo';
@@ -4059,7 +4076,7 @@ function renderMacrogruppi(){
   if(!DB.macrogruppi)DB.macrogruppi=[];
   if(!DB.macrogruppi.length){cont.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="ei">📁</div><h3>Nessun macrogruppo</h3><p>Crea macrogruppi per organizzare attività trasversali (camp estivi, tornei, ecc.)</p></div>';return;}
   cont.innerHTML=DB.macrogruppi.map(mg=>{
-    const atleti=DB.soci.filter(s=>s.macrogruppoId===mg.id).length;
+    const atleti=DB.soci.filter(s=>getMacrogruppiSocio(s).includes(mg.id)).length;
     return`<div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
         <div><div style="font-weight:600;font-size:15px;">📁 ${mg.nome}</div>${mg.stagione?`<div style="font-size:11px;color:var(--gold);">${mg.stagione}</div>`:''}</div>
@@ -4385,7 +4402,7 @@ function renderSoci(filter='',tipFilter='',corsoFilter='',statoFilter='',etaFilt
     if(filter&&!`${s.nome} ${s.cognome} ${s.email||''} ${s.tesseraAsd||''} ${s.tesseraFisr||''}`.toLowerCase().includes(filter.toLowerCase()))return false;
     if(tipFilter&&s.tipologia!==tipFilter)return false;
     if(corsoFilter&&s.corsoId!==corsoFilter)return false;
-    if(mgFilter&&s.macrogruppoId!==mgFilter)return false;
+    if(mgFilter&&!getMacrogruppiSocio(s).includes(mgFilter))return false;
     if(statoFilter&&(s.stato||'attivo')!==statoFilter)return false;
     if(visitaFilter){
       const sv=statoVisitaSocio(s);
@@ -8999,6 +9016,7 @@ document.addEventListener('click',e=>{
 
 // ═══ GUIDA ════════════════════════════════════════════════
 const GUIDA_VOCI=[
+  {cat:'👤 Anagrafiche',titolo:'Assegnare un atleta a più macrogruppi',testo:'Crea i macrogruppi in Anagrafiche → Macrogruppi. Poi apri la scheda dell\'atleta e, nel tab Anagrafica, spunta tutti i macrogruppi di cui fa parte e salva. Nel tab Atleti il filtro per macrogruppo mostra chiunque ne faccia parte, anche se è iscritto pure ad altri.',tag:'macrogruppo macrogruppi multipli assegnare atleta camp'},
   {cat:'📅 Calendario',titolo:'Sincronizzazione Google Calendar',testo:'Sincronizza in automatico, ogni ora, gli eventi, le scadenze di atleti, staff e sponsor e i compleanni (scadenze e compleanni solo come numero, senza nomi: «2 compleanni» il giorno X, i nominativi si vedono in Dashboard → Prossimi eventi) con un calendario Google (a senso unico: app → Google; le modifiche fatte su Google vengono sovrascritte). Configurazione una tantum: 1) su Google Calendar crea un calendario secondario "Spartans Manager" e, nelle sue impostazioni, condividilo con l\'email dell\'account di servizio del calendario con permesso "Apporta modifiche agli eventi" (la condivisione del calendario principale non vale per quello secondario); 2) su Google Cloud crea un secondo account di servizio per la sola lettura del database e scarica la chiave JSON; poi, nel progetto Firebase che contiene il database (non in quello dell\'account), vai in IAM → Concedi l\'accesso, inserisci l\'email di quell\'account e dagli il ruolo "Firebase Viewer" (o "Firebase Realtime Database Viewer"); 3) su GitHub, Settings → Secrets → Actions, salva le chiavi come FIREBASE_SA_JSON (lettura database) e GOOGLE_SA_JSON (calendario) e aggiungi la variabile FIREBASE_DB_URL; 4) in La mia struttura attiva la sincronizzazione, incolla l\'ID del calendario (Integra il calendario → ID calendario, termina con @group.calendar.google.com) e salva; 5) lancia il workflow una volta con "simula" attivo e controlla i conteggi, poi senza. Se il calendario smette di aggiornarsi, riattiva il workflow da Actions (GitHub spegne i job pianificati dopo circa 60 giorni senza attività nel repository). Non incollare mai le chiavi in chat o nel codice.',tag:'google calendar sincronizzazione sync calendario promemoria'},
   {cat:'💰 Amministrazione',titolo:'Saldo conto corrente e saldo cassa',testo:'Nel tab "Riepilogo" di Amministrazione, oltre al saldo totale, vedi separatamente il saldo del conto corrente e il saldo della cassa. Ogni movimento (entrata o uscita) finisce in uno dei due in base al Metodo scelto: Bonifico, Carta, POS e Altro aggiornano il conto corrente; Contanti aggiorna la cassa (un movimento senza metodo conta come cassa). Il saldo parte dai valori reali del 05/10/2026 (c/c €1.670, cassa €80) e si aggiorna con i movimenti; Se vuoi spostare un movimento da un conto all\'altro, modificalo (✏️) e cambia il Metodo. La Prima nota mostra lo stesso dettaglio per il periodo filtrato.',tag:'saldo conto corrente cassa contanti bonifico carta pos altro riepilogo metodo di pagamento'},
   {cat:'👤 Anagrafiche',titolo:'Aggiungere un nuovo atleta',testo:'Vai su Anagrafiche → Atleti → "+ Nuovo atleta". Compila i dati nei 6 tab: Anagrafica, Sanitario, Genitori, Taglie, Pagamenti, Documenti. Il campo "Tipologia" distingue tra Atleta e Amatore.',tag:'atleta aggiungere nuovo socio'},
@@ -9734,7 +9752,7 @@ async function fbLoadData(){
       await fbSaveNow();
     }
     // Mostra changelog se versione aggiornata
-    const CURRENT_VER='6.9.7';
+    const CURRENT_VER='6.9.8';
     if(localStorage.getItem('sm_last_version')!==CURRENT_VER){
       setTimeout(()=>{
         document.getElementById('modal-changelog')?.classList.add('open');

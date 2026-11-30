@@ -2,6 +2,17 @@
 
 ---
 
+## v6.9.8 · Novembre 2026
+
+### Novità — Più macrogruppi per atleta
+- **Causa del limite**: ogni atleta aveva un solo campo `macrogruppoId`, scelto da un menu a scelta singola.
+- Nella scheda atleta il menu è sostituito da caselle di spunta; nuovo campo `macrogruppiIds` (array), letto tramite **`getMacrogruppiSocio()`**. Filtro e conteggio degli atleti per macrogruppo lo usano.
+- Compatibilità: nessuna migrazione. I dati precedenti (solo `macrogruppoId`) restano validi; al salvataggio `macrogruppoId` contiene il primo macrogruppo scelto e `macrogruppoNome` i nomi separati da virgola.
+- Guida in-app: nuova voce «Assegnare un atleta a più macrogruppi».
+- Limiti: un dispositivo con una versione precedente ancora aperta, se salva la scheda di un atleta, ne conserva un solo macrogruppo: ricaricare l'app su tutti i dispositivi dopo l'aggiornamento.
+
+---
+
 ## v6.9.7 · Novembre 2026
 
 ### Novità — Documento su carta intestata
