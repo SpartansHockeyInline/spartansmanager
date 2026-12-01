@@ -2,6 +2,18 @@
 
 ---
 
+## v6.10.0 · Dicembre 2026
+
+### Novità — Sezione «Avversari» e collegamento alle gare
+- Nuova voce di menu **Avversari** (gruppo Struttura) e nuova raccolta `DB.avversari`: `{id,nome,citta,web,note,responsabili:[{id,nome,ruolo,tel,email}],strutture:[{id,nome,indirizzo,note}]}`. È separata da `DB.corsi` e `DB.impianti` e parte vuota. Ricerca di sezione e ricerca globale comprendono responsabili e strutture.
+- Nelle **gare** due menu facoltativi, avversaria e struttura di gara (strutture dell'avversaria o nostri impianti): scegliendo la struttura il campo «Luogo» diventa «nome, indirizzo» e resta modificabile. Nuovi campi evento, solo per `tipo==='gara'`: `avversarioId`, `avversarioNome`, `strutturaId`, `strutturaNome`. Nessuna migrazione: le gare esistenti restano come sono.
+- Il dettaglio evento mostra l'avversaria. Nelle righe toccate, titolo, ora, luogo, squadra e note passano da `htmlTesto()`; escapato il luogo anche nelle altre viste modificate.
+- Sincronizzazione Google Calendar invariata: dell'anagrafica avversari esce solo ciò che finisce nel luogo (nome e indirizzo della struttura); i contatti dei responsabili non vengono inviati.
+- Guida in-app: nuove voci «Gestire le società avversarie» e «Collegare una gara ad avversaria e struttura».
+- Limiti: se si modifica l'indirizzo in anagrafica, le gare già salvate non si aggiornano; il titolo della gara non viene compilato in automatico; l'aggiornamento in tempo reale tra dispositivi scatta solo se cambia il numero di atleti o di eventi (comportamento preesistente), quindi dopo aver inserito le avversarie ricaricare l'app sugli altri dispositivi prima di salvarvi qualcosa.
+
+---
+
 ## v6.9.8 · Novembre 2026
 
 ### Novità — Più macrogruppi per atleta
