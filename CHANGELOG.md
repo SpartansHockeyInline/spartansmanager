@@ -2,6 +2,15 @@
 
 ---
 
+## v6.12.1 · Dicembre 2026
+
+### Fix — Modulo H2
+- **Pulsante «Modulo H2» nel dettaglio gara (Calendario)**: apriva sempre il vecchio modulo vuoto. Ora, se in Campionati esiste un modulo salvato collegato a quella gara (`eventoId`), apre quello; altrimenti resta il comportamento precedente.
+- **Campo «Partita»**: scegliendo la gara nel modulo H2 (Campionati) si compila col titolo della gara del calendario; resta modificabile a mano.
+- Nessuna modifica al formato dati. I moduli già salvati non cambiano: per aggiornare «Partita» in uno vecchio, riscegli la gara o scrivilo a mano.
+
+---
+
 ## v6.12.0 · Dicembre 2026
 
 ### Novità — Gare
