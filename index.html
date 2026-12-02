@@ -495,7 +495,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
     <span class="dlabel" id="drive-label">Non connesso</span>
     <span class="presence-badge" id="presence-badge" style="display:none;" onclick="mostraPresenzaDettaglio()" title="Clicca per i dettagli"></span>
   </div>
-  <div id="app-footer" onclick="document.getElementById('modal-changelog').classList.add('open')" title="Clicca per vedere il changelog">Spartans Manager · v6.12.1 · Dicembre 2026 ℹ️</div>
+  <div id="app-footer" onclick="document.getElementById('modal-changelog').classList.add('open')" title="Clicca per vedere il changelog">Spartans Manager · v6.12.2 · Dicembre 2026 ℹ️</div>
   <div class="dacts">
     <span id="live-indicator" style="display:none;font-size:11px;color:var(--blue);"><span class="live-pulse"></span>Aggiornamento...</span>
     <button onclick="driveForceSave()" id="btn-drive-save" style="display:none">💾 Salva ora</button>
@@ -2125,6 +2125,12 @@ tbody td{padding:10px 13px;vertical-align:middle;}
     <div class="mb" style="max-height:70vh;overflow-y:auto;">
 
       <div class="cl-entry">
+        <div class="cl-ver">v6.12.2 · Dicembre 2026</div>
+        <div class="cl-section">Fix — Dashboard</div>
+        <div class="cl-item"><strong>Scadenze imminenti</strong> ora mostra solo scadenze (tessere, visite, assicurazioni, formazione, contratti sponsor) e le voci di tipo «Scadenza» del calendario, usate per pagamenti da fare o da incassare. Gare e attività non compaiono più (restano in «Prossimi eventi»); le quote mensili hanno già la loro card.</div>
+      </div>
+
+      <div class="cl-entry">
         <div class="cl-ver">v6.12.1 · Dicembre 2026</div>
         <div class="cl-section">Fix — Modulo H2</div>
         <div class="cl-item">Dal dettaglio di una gara in Calendario, <strong>📋 Modulo H2</strong> apre il modulo già compilato e salvato in Campionati per quella gara (se esiste); prima apriva sempre un modulo vuoto.</div>
@@ -3278,7 +3284,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 <input type="file" id="import-input" accept=".json" style="display:none;" onchange="handleImport(event)">
 <script>
 // ═══ DB ═══════════════════════════════════════════════════
-const APP_VERSION = 'v6.12.1 · Dicembre 2026';
+const APP_VERSION = 'v6.12.2 · Dicembre 2026';
 // Data locale 'YYYY-MM-DD' (NON UTC): toISOString() tra 00:00 e 02:00 ora italiana restituirebbe il giorno prima.
 // Usare questa per "oggi"; toISOString() resta corretto solo per i timestamp (creato, ts) e per date derivate da stringhe ISO.
 function oggiLocale(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -6464,12 +6470,12 @@ function renderDashboard(){
       if(diff<=60)scad.push({nome:s.nome,tipo:'🤝 Contratto sponsor',scad:c.scadenza,diff});
     }
   });
-  // Eventi non-allenamento entro 60 giorni. Le scadenze libere (v6.5.0) non completate restano in lista anche
-  // dopo la data (in rosso, "Scaduta N gg fa") finché non vengono segnate come completate.
-  const today2=oggiLocale(now);
-  DB.eventi.filter(e=>e.tipo!=='allenamento'&&!e.autoCorsoId&&!e.fatto&&e.data&&(e.data>=today2||e.tipo==='scadenza')).forEach(e=>{
+  // Solo le voci di tipo «Scadenza» del calendario (adempimenti, pagamenti da fare o da incassare) entro 60 giorni:
+  // gare e attività hanno già il loro spazio in «Prossimi eventi». Dal v6.5.0 restano in lista, in rosso
+  // («Scaduta N gg fa»), finché non vengono segnate come completate.
+  DB.eventi.filter(e=>e.tipo==='scadenza'&&!e.autoCorsoId&&!e.fatto&&e.data).forEach(e=>{
     const diff=_giorniA(e.data);
-    if(diff<=60)scad.push({nome:e.titolo,tipo:e.tipo==='gara'?'⚔️ Gara':_evLibero(e)?`${_evTipo(e).ico} ${_evTipo(e).lbl}`:`📅 ${e.tipo||'Evento'}`,scad:e.data,diff});
+    if(diff<=60)scad.push({nome:e.titolo,tipo:`${_evTipo(e).ico} ${_evTipo(e).lbl}`,scad:e.data,diff});
   });
   scad.sort((a,b)=>a.diff-b.diff);
   if(!scad.length)cont.innerHTML='<div class="empty"><div class="ei">✅</div><p>Nessuna scadenza imminente</p></div>';
@@ -9586,7 +9592,7 @@ const GUIDA_VOCI=[
   {cat:'📋 Presenze',titolo:'Vedere le percentuali di presenza',testo:'Vai su Registro presenze → Report %. Il periodo di default è la stagione corrente. Puoi cambiare il periodo con i filtri Dal/Al. La percentuale è calcolata su tutte le sessioni del corso.',tag:'percentuale presenze report statistiche'},
   {cat:'📋 Presenze',titolo:'Atleti con bassa frequenza',testo:'Vai su Registro presenze → Alert. Imposta la soglia (default 50%). Vengono mostrati tutti gli atleti con più di 3 sessioni registrate che sono sotto soglia. Da qui puoi contattarli direttamente.',tag:'alert bassa frequenza presenze'},
   {cat:'📅 Calendario',titolo:'Aggiungere una gara o un evento',testo:'Vai su Calendario → clicca su un giorno (il modulo si apre con quella data) oppure usa i pulsanti "⚔️ + Gara", "🏒 + Allenamento", "📌 + Attività" o "⏰ + Scadenza" in alto. Il campo Tipo del modulo permette di cambiare la scelta. Compila titolo, data, orario e luogo.',tag:'gara evento calendario aggiungere allenamento'},
-  {cat:'📅 Calendario',titolo:'Aggiungere un\'attività o una scadenza libera',testo:'Vai su Calendario → "📌 + Attività" per un impegno qualsiasi (riunione, adempimento, consegna) oppure "⏰ + Scadenza" per una data da non perdere (rinnovo, invio di un documento). Servono solo titolo e data; ora, luogo, note e squadra sono facoltativi. Senza squadra la voce vale per tutta l\'associazione e resta visibile anche col filtro corso attivo. Entro 60 giorni compare in Dashboard → Scadenze imminenti.',tag:'attività scadenza adempimento promemoria riunione calendario libera'},
+  {cat:'📅 Calendario',titolo:'Aggiungere un\'attività o una scadenza libera',testo:'Vai su Calendario → "📌 + Attività" per un impegno qualsiasi (riunione, adempimento, consegna) oppure "⏰ + Scadenza" per una data da non perdere (rinnovo, invio di un documento). Servono solo titolo e data; ora, luogo, note e squadra sono facoltativi. Senza squadra la voce vale per tutta l\'associazione e resta visibile anche col filtro corso attivo. Solo la «Scadenza» (anche per pagamenti da fare o da incassare) entro 60 giorni compare in Dashboard → Scadenze imminenti; le attività restano nel calendario.',tag:'attività scadenza adempimento promemoria riunione calendario libera'},
   {cat:'📅 Calendario',titolo:'Segnare completata, modificare o eliminare una voce',testo:'Clicca la voce nel Calendario per aprirne il dettaglio. Per attività e scadenze c\'è "✅ Segna completata" (la voce diventa barrata ed esce dalla Dashboard; "↩️ Riapri" la riporta attiva). "✏️ Modifica" cambia titolo, data, tipo e il resto (non disponibile per gli allenamenti automatici, che si rigenerano dal corso). Una scadenza non completata dopo la sua data diventa rossa e resta in Dashboard finché non la completi. Alla chiusura della stagione le attività e le scadenze non completate passano alla stagione successiva.',tag:'completata fatto modifica elimina scadenza attività scaduta chiusura stagione'},
   {cat:'📅 Calendario',titolo:'Esportare il calendario su Google Calendar',testo:'Vai su Calendario → clicca "📆 iCal". Viene scaricato un file .ics. Aprilo su Google Calendar (o Apple Calendar) per importare tutti gli eventi.',tag:'ical google calendar apple esportare'},
   {cat:'📄 Documenti',titolo:'Generare una ricevuta di pagamento',testo:'Vai su Genera Documenti → Ricevuta pagamento. Seleziona l\'atleta, inserisci importo, metodo di pagamento (Contanti, Bonifico, Carta, POS, Altro) e causale. Il numero ricevuta è progressivo e salvato su Firebase. Il documento si apre nel browser pronto per la stampa. In alternativa, ogni volta che registri in Amministrazione un\'entrata collegata a un atleta (con importo maggiore di zero), l\'app propone automaticamente di generare la ricevuta già precompilata con gli stessi dati appena inseriti — un\'entrata a €0 (quota esonerata/gratuita) non lo propone più, perché non c\'è un incasso da documentare. Ogni ricevuta generata (da qui o dall\'automatismo) viene anche salvata nel Registro Ricevute — vedi voce dedicata. Per verificare che la funzione stia funzionando correttamente senza toccare la numerazione ufficiale, spunta "🧪 Genera in modalità test": il documento sarà numerato "TEST-0001" ecc. su un contatore separato e marcato "DOCUMENTO DI PROVA — NON VALIDO".',tag:'ricevuta pagamento documento generare metodo automatico amministrazione test prova numerazione'},
@@ -10307,7 +10313,7 @@ async function fbLoadData(){
       await fbSaveNow();
     }
     // Mostra changelog se versione aggiornata
-    const CURRENT_VER='6.12.1';
+    const CURRENT_VER='6.12.2';
     if(localStorage.getItem('sm_last_version')!==CURRENT_VER){
       setTimeout(()=>{
         document.getElementById('modal-changelog')?.classList.add('open');

@@ -2,6 +2,14 @@
 
 ---
 
+## v6.12.2 · Dicembre 2026
+
+### Fix — Dashboard
+- **Scadenze imminenti**: nella card comparivano anche gare e attività del calendario. Ora, oltre a tessere, visite, assicurazioni, formazione safeguarding e contratti sponsor, mostra solo gli eventi di tipo «Scadenza» (promemoria e pagamenti da fare/incassare). Gare e attività restano in «Prossimi eventi»; le quote mensili/associative restano nella card «Quote mensili arretrate».
+- Nessuna modifica al formato dati. Un pagamento da ricordare va inserito come «Scadenza» (Calendario → + Scadenza); se era stato inserito come «Attività» non compare più nella card.
+
+---
+
 ## v6.12.1 · Dicembre 2026
 
 ### Fix — Modulo H2
