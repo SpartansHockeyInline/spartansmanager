@@ -495,7 +495,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
     <span class="dlabel" id="drive-label">Non connesso</span>
     <span class="presence-badge" id="presence-badge" style="display:none;" onclick="mostraPresenzaDettaglio()" title="Clicca per i dettagli"></span>
   </div>
-  <div id="app-footer" onclick="document.getElementById('modal-changelog').classList.add('open')" title="Clicca per vedere il changelog">Spartans Manager · v6.10.0 · Dicembre 2026 ℹ️</div>
+  <div id="app-footer" onclick="document.getElementById('modal-changelog').classList.add('open')" title="Clicca per vedere il changelog">Spartans Manager · v6.11.0 · Dicembre 2026 ℹ️</div>
   <div class="dacts">
     <span id="live-indicator" style="display:none;font-size:11px;color:var(--blue);"><span class="live-pulse"></span>Aggiornamento...</span>
     <button onclick="driveForceSave()" id="btn-drive-save" style="display:none">💾 Salva ora</button>
@@ -524,6 +524,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
     <div class="ni-item" onclick="showPage('anagrafiche')"><span class="ico">👥</span><span class="lbl">Anagrafiche</span><span class="nbadge" id="badge-soci">0</span></div>
     <div class="ni-item" onclick="showPage('abbonamenti')"><span class="ico">🎫</span><span class="lbl">Abbonamenti</span></div>
     <div class="ni-item" onclick="showPage('corsi')"><span class="ico">🏒</span><span class="lbl">Corsi e squadre</span></div>
+    <div class="ni-item" onclick="showPage('campionati')"><span class="ico">🏅</span><span class="lbl">Campionati</span></div>
     <div class="ni-item" onclick="showPage('presenze')"><span class="ico">✅</span><span class="lbl">Registro presenze</span></div>
     <div class="ni-item" onclick="showPage('book-allenamenti')"><span class="ico">📔</span><span class="lbl">Book allenamenti</span></div>
     <div class="ni-item" onclick="showPage('impianti')"><span class="ico">🏟️</span><span class="lbl">Impianti</span></div>
@@ -711,6 +712,9 @@ tbody td{padding:10px 13px;vertical-align:middle;}
               <div class="fgroup"><label>CAP</label><input class="fi" id="s-cap" placeholder="es. 70028"></div>
               <div class="fgroup"><label>Provincia (sigla)</label><input class="fi" id="s-provincia" placeholder="es. BA" maxlength="2" style="text-transform:uppercase;"></div>
               <div class="fgroup"><label>Affiliazione federale</label><input class="fi" id="s-affiliazione" placeholder="es. FISR"></div>
+              <div class="fgroup"><label>Codice società FISR / Skate Italia</label><input class="fi" id="s-codice-fisr" placeholder="codice di affiliazione (modulo H2)"></div>
+              <div class="fgroup"><label>Divisa di gioco — Maglie</label><input class="fi" id="s-divisa-maglie" placeholder="es. nero e oro"></div>
+              <div class="fgroup"><label>Divisa di gioco — Pantaloni</label><input class="fi" id="s-divisa-pantaloni" placeholder="es. nero"></div>
               <div class="fgroup"><label>Regime fiscale fattura (cod. FatturaPA)</label>
                 <select class="fsel" id="s-regime-fiscale">
                   <option value="RF01">RF01 — Ordinario</option>
@@ -1026,6 +1030,12 @@ tbody td{padding:10px 13px;vertical-align:middle;}
     <div class="page" id="page-impianti">
       <div style="display:flex;justify-content:flex-end;margin-bottom:12px;"><button class="btn btn-p btn-sm" onclick="openModal('modal-impianto','')">+ Nuovo impianto</button></div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:13px;" id="impianti-grid"></div>
+    </div>
+
+    <!-- ═══ CAMPIONATI ═══ -->
+    <div class="page" id="page-campionati">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:12px;"><button class="btn btn-p btn-sm" onclick="openModal('modal-campionato','')">+ Nuova squadra / categoria</button></div>
+      <div id="campionati-lista"></div>
     </div>
 
     <!-- ═══ AVVERSARI ═══ -->
@@ -1906,6 +1916,33 @@ tbody td{padding:10px 13px;vertical-align:middle;}
   </div>
 </div>
 
+<!-- CAMPIONATO (squadra iscritta) -->
+<div class="mo" id="modal-campionato">
+  <div class="modal">
+    <div class="mh"><div class="mt" id="modal-campionato-title">Nuova squadra / categoria</div><button class="mc" onclick="closeModal('modal-campionato')">✕</button></div>
+    <div class="mb">
+      <div class="fg">
+        <div class="fgroup s2"><label>Nome squadra *</label><input class="fi" id="m-k-nome" placeholder="es. Under 14"></div>
+        <div class="fgroup s2"><label>Corso / squadra collegato <span style="font-weight:400;color:var(--text3);">(facoltativo: propone prima i suoi atleti)</span></label><select class="fsel" id="m-k-corso"></select></div>
+        <div class="fgroup"><label>Manifestazione</label><select class="fsel" id="m-k-manif" onchange="campAggiornaSerie()"><option value="CAMPIONATO">Campionato</option><option value="COPPA ITALIA">Coppa Italia</option><option value="AMICHEVOLE">Amichevole</option></select></div>
+        <div class="fgroup"><label>Serie / categoria</label><select class="fsel" id="m-k-serie"></select></div>
+        <div class="fgroup"><label>Girone</label><input class="fi" id="m-k-girone"></div>
+        <div class="fgroup"><label>Note</label><input class="fi" id="m-k-note"></div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn btn-s" onclick="closeModal('modal-campionato')">Annulla</button><button class="btn btn-p" onclick="saveCampionato()">💾 Salva</button></div>
+  </div>
+</div>
+
+<!-- MODULO H2 compilabile -->
+<div class="mo" id="modal-h2c">
+  <div class="modal wide" style="max-width:940px;">
+    <div class="mh"><div class="mt" id="modal-h2c-title">Modulo H2</div><button class="mc" onclick="closeModal('modal-h2c')">✕</button></div>
+    <div class="mb"><div id="h2c-body"></div></div>
+    <div class="mf"><button class="btn btn-s" onclick="closeModal('modal-h2c')">Chiudi</button><button class="btn btn-s" onclick="h2cSalva()">💾 Salva</button><button class="btn btn-p" onclick="h2cStampa()">🖨️ Stampa / Salva PDF</button></div>
+  </div>
+</div>
+
 <!-- AVVERSARIO -->
 <div class="mo" id="modal-avversario">
   <div class="modal wide">
@@ -2082,6 +2119,14 @@ tbody td{padding:10px 13px;vertical-align:middle;}
   <div class="modal wide">
     <div class="mh"><div class="mt">📋 Changelog — Spartans Manager</div><button class="mc" onclick="closeModal('modal-changelog')">✕</button></div>
     <div class="mb" style="max-height:70vh;overflow-y:auto;">
+
+      <div class="cl-entry">
+        <div class="cl-ver">v6.11.0 · Dicembre 2026</div>
+        <div class="cl-section">Novità — Sezione Campionati e modulo H2 Skate Italia</div>
+        <div class="cl-item"><strong>Campionati</strong>: nuova voce di menu con le squadre iscritte (manifestazione, serie, girone) e i moduli H2 di ogni gara.</div>
+        <div class="cl-item"><strong>Modulo H2 2026/27 compilabile</strong>: riproduce il modulo ufficiale. Si può precompilare da una gara del calendario (avversaria, impianto, convocati); cognome, nome, documento e matricola vengono dall'anagrafica. Pulsanti per aprire il documento di riconoscimento e la visita medica collegati. «Stampa / Salva PDF» produce la pagina senza pulsanti.</div>
+        <div class="cl-item"><strong>La mia struttura</strong>: nuovi campi Codice società FISR, Maglie e Pantaloni.</div>
+      </div>
 
       <div class="cl-entry">
         <div class="cl-ver">v6.10.0 · Dicembre 2026</div>
@@ -3208,7 +3253,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 <input type="file" id="import-input" accept=".json" style="display:none;" onchange="handleImport(event)">
 <script>
 // ═══ DB ═══════════════════════════════════════════════════
-const APP_VERSION = 'v6.10.0 · Dicembre 2026';
+const APP_VERSION = 'v6.11.0 · Dicembre 2026';
 // Data locale 'YYYY-MM-DD' (NON UTC): toISOString() tra 00:00 e 02:00 ora italiana restituirebbe il giorno prima.
 // Usare questa per "oggi"; toISOString() resta corretto solo per i timestamp (creato, ts) e per date derivate da stringhe ISO.
 function oggiLocale(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -3219,6 +3264,7 @@ let DB = {
   macrogruppi:[], // livello superiore ai corsi
   piani:[],abbonamenti:[],corsi:[],impianti:[],maestri:[],entrate:[],uscite:[],eventi:[],presenze:{},stagioni:[],stagioniArchivio:[],
   avversari:[],   // società avversarie: responsabili e strutture di gara
+  campionati:[],  // squadre iscritte a campionati/coppe, con i moduli H2 compilati
   quoteAtleti:[], // quote collegate alle singole anagrafiche
   valutazioni:{},
   fisrLetture:{},  // tracciamento lettura comunicati FISR per utente: {generali:{uid:{ultimoIdLetto,nome,ts}}, campionati:{...}}
@@ -3303,8 +3349,8 @@ function closeMobileMenu(){
 }
 
 // ═══ NAV ══════════════════════════════════════════════════
-const pageTitles={dashboard:'Dashboard',calendario:'Calendario',stagioni:'Stagioni sportive','stagione-detail':'Dettaglio stagione',struttura:'La mia struttura',anagrafiche:'Anagrafiche soci',abbonamenti:'Abbonamenti',corsi:'Corsi e squadre',presenze:'Registro presenze','book-allenamenti':'Book allenamenti',impianti:'Impianti',avversari:'Avversari',maestri:'Tecnici / Maestri',fornitori:'Fornitori',amministrazione:'Amministrazione',comunicazioni:'Comunicazioni',valutazioni:'Valutazione atleti','valutazione-atleta':'Scheda atleta','comunicati-fisr':'Comunicati FISR','genera-documenti':'Genera documenti',guida:'Guida',impostazioni:'Impostazioni'};
-const pagesAdd=['anagrafiche','abbonamenti','corsi','impianti','avversari','maestri','amministrazione','calendario','stagioni','comunicazioni','valutazioni'];
+const pageTitles={dashboard:'Dashboard',calendario:'Calendario',stagioni:'Stagioni sportive','stagione-detail':'Dettaglio stagione',struttura:'La mia struttura',anagrafiche:'Anagrafiche soci',abbonamenti:'Abbonamenti',corsi:'Corsi e squadre',presenze:'Registro presenze','book-allenamenti':'Book allenamenti',impianti:'Impianti',avversari:'Avversari',campionati:'Campionati',maestri:'Tecnici / Maestri',fornitori:'Fornitori',amministrazione:'Amministrazione',comunicazioni:'Comunicazioni',valutazioni:'Valutazione atleti','valutazione-atleta':'Scheda atleta','comunicati-fisr':'Comunicati FISR','genera-documenti':'Genera documenti',guida:'Guida',impostazioni:'Impostazioni'};
+const pagesAdd=['anagrafiche','abbonamenti','corsi','impianti','avversari','campionati','maestri','amministrazione','calendario','stagioni','comunicazioni','valutazioni'];
 
 function showPage(page){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -3325,6 +3371,7 @@ function showPage(page){
   if(page==='presenze')initPresenze();
   if(page==='impianti')renderImpianti();
   if(page==='avversari')renderAvversari();
+  if(page==='campionati')renderCampionati();
   if(page==='maestri')renderMaestri();
   if(page==='amministrazione')renderAmministrazione();
   if(page==='comunicazioni')initComunicazioni();
@@ -3343,7 +3390,7 @@ function showPage(page){
     renderCloudBackupList();
   }
 }
-function topbarAdd(){const map={anagrafiche:()=>openModalSocio(),corsi:()=>openModal('modal-corso',''),impianti:()=>openModal('modal-impianto',''),avversari:()=>openModal('modal-avversario',''),maestri:()=>openModal('modal-maestro',''),calendario:()=>openModal('modal-evento','gara'),stagioni:()=>document.getElementById('card-nuova-stagione').scrollIntoView()};if(map[currentPage])map[currentPage]();else if(currentPage==='abbonamenti')openModal('modal-piano','');else if(currentPage==='amministrazione')openModal('modal-movimento','entrata');}
+function topbarAdd(){const map={anagrafiche:()=>openModalSocio(),corsi:()=>openModal('modal-corso',''),impianti:()=>openModal('modal-impianto',''),avversari:()=>openModal('modal-avversario',''),campionati:()=>openModal('modal-campionato',''),maestri:()=>openModal('modal-maestro',''),calendario:()=>openModal('modal-evento','gara'),stagioni:()=>document.getElementById('card-nuova-stagione').scrollIntoView()};if(map[currentPage])map[currentPage]();else if(currentPage==='abbonamenti')openModal('modal-piano','');else if(currentPage==='amministrazione')openModal('modal-movimento','entrata');}
 function toggleSidebar(){const sb=document.getElementById('sidebar');sb.classList.toggle('collapsed');document.getElementById('sidebar-toggle').textContent=sb.classList.contains('collapsed')?'▶':'◀';}
 
 // ═══ TABS ═════════════════════════════════════════════════
@@ -3411,6 +3458,7 @@ function openModal(id,mode){
   if(id==='modal-corso'){populateMaestriSel();populateImpiantiSel();resetGiorni();}
   if(id==='modal-evento'){document.getElementById('m-ev-fatto').checked=false;evSetTipo(mode||'gara');document.getElementById('m-ev-data').value=oggiLocale();populateSquadreSel();populateAvversarioSel('','');}
   if(id==='modal-avversario')preparaModaleAvversario(null);
+  if(id==='modal-campionato')preparaModaleCampionato(null);
   if(id==='modal-movimento'){movTipo=mode;document.getElementById('modal-mov-title').textContent=mode==='entrata'?'Nuova entrata':'Nuova uscita';document.getElementById('m-mov-data').value=oggiLocale();
     const foWrap=document.getElementById('m-mov-fornitore-wrap');
     if(foWrap)foWrap.style.display=mode==='uscita'?'':'none';
@@ -3461,7 +3509,7 @@ document.addEventListener('click',e=>{if(e.target.classList.contains('mo'))close
 // ═══ STRUTTURA ════════════════════════════════════════════
 function loadStrutturaForm(){
   const s=DB.struttura;
-  ['nome','telefono','email','web','piva','cf','tipo','natura','anno','citta','cap','provincia','regimeFiscale','codiceSdi','pec','iban','indirizzo','descr','affiliazione']
+  ['nome','telefono','email','web','piva','cf','tipo','natura','anno','citta','cap','provincia','regimeFiscale','codiceSdi','pec','iban','indirizzo','descr','affiliazione','codiceFisr','divisaMaglie','divisaPantaloni']
    .forEach(k=>{const el=document.getElementById('s-'+k.replace(/([A-Z])/g,'-$1').toLowerCase());if(el)el.value=s[k]||'';});
   const fonteSel=document.getElementById('s-fonte-fatture');if(fonteSel)fonteSel.value=s.fonteFatture==='esterna'?'esterna':'interna';
   const gA=document.getElementById('s-gcal-attivo');if(gA)gA.checked=!!s.gcalAttivo;
@@ -3480,7 +3528,7 @@ function saveStruttura(){if(_isDemo){toast("🎭 Modalità demo — sola lettura
   if(_sdi&&!/^[A-Z0-9]{7}$/.test(_sdi)){toast('Codice SDI non valido: servono 7 caratteri tra lettere e cifre (o lascia il campo vuoto)','error');return;}
   if(_pec&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(_pec)){toast('PEC non valida: controlla l\'indirizzo','error');return;}
   if(_sdiEl)_sdiEl.value=_sdi;if(_pecEl)_pecEl.value=_pec;
-  ['nome','telefono','email','web','piva','cf','tipo','natura','anno','citta','cap','provincia','regimeFiscale','codiceSdi','pec','iban','indirizzo','descr','affiliazione']
+  ['nome','telefono','email','web','piva','cf','tipo','natura','anno','citta','cap','provincia','regimeFiscale','codiceSdi','pec','iban','indirizzo','descr','affiliazione','codiceFisr','divisaMaglie','divisaPantaloni']
    .forEach(k=>{const el=document.getElementById('s-'+k.replace(/([A-Z])/g,'-$1').toLowerCase());if(el)DB.struttura[k]=el.value;});
   const fonteSelS=document.getElementById('s-fonte-fatture');if(fonteSelS)DB.struttura.fonteFatture=fonteSelS.value==='esterna'?'esterna':'interna';
   const gAS=document.getElementById('s-gcal-attivo');if(gAS)DB.struttura.gcalAttivo=gAS.checked;
@@ -6821,6 +6869,260 @@ function salvaValutazione(){
   toast('Valutazione salvata','success');
 }
 
+// ═══ CAMPIONATI E MODULO H2 (Skate Italia HIL, versione 2026/27) ═══
+// DB.campionati: [{id,nome,corsoId,corsoNome,manifestazione,serie,girone,note,
+//   moduli:[{id,data,ora,avvId,avvNome,avvCitta,avvCodice,localita,impianto,partita,manifestazione,serie,girone,eventoId,
+//            atleti:[{socioId,ruolo:''|'POR',maglia,cap:''|'C'|'VC'}], tecnici:{<chiave>:{cognome,nome}}}]}]
+// Dati dell'atleta (cognome, nome, documento, matricola) e della società sono letti al momento: nel modulo si salvano solo le scelte.
+const H2C_SERIE=['A','B','C','F','JF','U20','U18','U16','U14','U12','U10'];
+const H2C_MANIF={'CAMPIONATO':H2C_SERIE,'COPPA ITALIA':['A','B','C','F','U18'],'AMICHEVOLE':H2C_SERIE};
+const H2C_TEC=[['dirArbitro','Dirigente Addetto all’arbitro'],['dirAccomp','Dirigente accompagnatore'],['allenatore','Allenatore'],['viceAll','Vice Allenatore o Preparatore Fisico'],['massaggiatore','Massaggiatore o Fisioterapista'],['attrezzista','Attrezzista'],['medico','Medico']];
+const H2C_RIGHE=15;
+const H2C_CHIAVI=['data','ora','avvNome','avvCitta','avvCodice','localita','impianto','partita','girone'];
+let _h2c=null;
+
+function campAggiornaSerie(sel){
+  const m=document.getElementById('m-k-manif').value,el=document.getElementById('m-k-serie');
+  const prima=sel||el.value;
+  el.innerHTML=H2C_MANIF[m].map(x=>`<option value="${x}">${x}</option>`).join('');
+  el.value=H2C_MANIF[m].includes(prima)?prima:H2C_MANIF[m][0];
+}
+function preparaModaleCampionato(k){
+  document.getElementById('modal-campionato-title').textContent=k?'Modifica squadra / categoria':'Nuova squadra / categoria';
+  document.getElementById('m-k-corso').innerHTML='<option value="">—</option>'+(DB.corsi||[]).map(c=>`<option value="${htmlTesto(c.id)}">${htmlTesto(c.nome)}</option>`).join('');
+  document.getElementById('m-k-nome').value=k?.nome||'';
+  document.getElementById('m-k-corso').value=k?.corsoId||'';
+  document.getElementById('m-k-manif').value=k?.manifestazione||'CAMPIONATO';
+  campAggiornaSerie(k?.serie);
+  document.getElementById('m-k-girone').value=k?.girone||'';
+  document.getElementById('m-k-note').value=k?.note||'';
+}
+function editCampionato(id){
+  const k=(DB.campionati||[]).find(x=>x.id===id);if(!k)return;
+  editingId=id;preparaModaleCampionato(k);
+  document.getElementById('modal-campionato').classList.add('open');
+}
+function saveCampionato(){
+  if(_isDemo){toast("🎭 Modalità demo — sola lettura","warning");return;}
+  const v=x=>document.getElementById('m-k-'+x).value.trim();
+  if(!v('nome')){toast('Il nome della squadra è obbligatorio','error');return;}
+  if(!DB.campionati)DB.campionati=[];
+  const old=editingId?DB.campionati.find(x=>x.id===editingId):null;
+  const corsoId=document.getElementById('m-k-corso').value;
+  const obj={...(old||{moduli:[]}),id:editingId||uid(),nome:v('nome'),corsoId,corsoNome:(DB.corsi||[]).find(c=>c.id===corsoId)?.nome||'',
+    manifestazione:document.getElementById('m-k-manif').value,serie:document.getElementById('m-k-serie').value,girone:v('girone'),note:v('note')};
+  if(old)DB.campionati[DB.campionati.findIndex(x=>x.id===editingId)]=obj;else DB.campionati.push(obj);
+  saveDB();closeModal('modal-campionato');renderCampionati();toast('Salvato','success');
+}
+function deleteCampionato(id){
+  if(_isDemo){toast("🎭 Modalità demo — sola lettura","warning");return;}
+  const k=(DB.campionati||[]).find(x=>x.id===id);if(!k)return;
+  const n=(k.moduli||[]).length;
+  if(!confirm(`Eliminare ${k.nome}?`+(n?`\nVerranno eliminati anche ${n} ${n===1?'modulo H2 salvato':'moduli H2 salvati'}.`:'')))return;
+  DB.campionati=DB.campionati.filter(x=>x.id!==id);saveDB();renderCampionati();
+}
+function deleteModuloH2(campId,modId){
+  if(_isDemo){toast("🎭 Modalità demo — sola lettura","warning");return;}
+  const k=(DB.campionati||[]).find(x=>x.id===campId);if(!k)return;
+  if(!confirm('Eliminare questo modulo H2?'))return;
+  k.moduli=(k.moduli||[]).filter(x=>x.id!==modId);saveDB();renderCampionati();
+}
+function renderCampionati(){
+  const c=document.getElementById('campionati-lista');if(!c)return;
+  const lista=DB.campionati||[],h=htmlTesto;
+  if(!lista.length){c.innerHTML='<div class="empty"><div class="ei">🏅</div><h3>Nessuna squadra iscritta</h3><p>Aggiungi una squadra con la sua categoria, poi compila da qui i moduli H2 delle gare.</p></div>';return;}
+  c.innerHTML=lista.map(k=>{
+    const mod=[...(k.moduli||[])].sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
+    const righe=mod.map(m=>`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 9px;background:var(--surface);border-radius:7px;margin-top:6px;"><div style="flex:1;min-width:160px;font-size:12px;"><strong>${m.data?formatDate(m.data):'—'}</strong>${m.ora?' · '+h(m.ora):''} · vs ${h(m.avvNome)||'—'} <span style="color:var(--text3);">· ${(m.atleti||[]).length} atleti</span></div><button class="btn btn-s btn-sm" onclick="h2cApri('${h(k.id)}','${h(m.id)}')">📝 Apri</button><button class="btn btn-s btn-sm" onclick="h2cStampa('${h(k.id)}','${h(m.id)}')">🖨️ PDF</button><button class="btn btn-s btn-sm" onclick="deleteModuloH2('${h(k.id)}','${h(m.id)}')">🗑️</button></div>`).join('');
+    return `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:15px;margin-bottom:13px;"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;"><div style="flex:1;min-width:200px;"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;">${h(k.nome)}</div><div style="font-size:12px;color:var(--text2);">${h(k.manifestazione)} · ${h(k.serie)}${k.girone?' · Girone '+h(k.girone):''}${k.corsoNome?' · '+h(k.corsoNome):''}</div>${k.note?`<div style="font-size:11px;color:var(--text3);margin-top:2px;">${h(k.note)}</div>`:''}</div><button class="btn btn-p btn-sm" onclick="h2cNuovo('${h(k.id)}')">+ Nuovo modulo H2</button><button class="btn btn-s btn-sm" onclick="editCampionato('${h(k.id)}')">✏️</button><button class="btn btn-s btn-sm" onclick="deleteCampionato('${h(k.id)}')">🗑️</button></div>${righe||'<div style="font-size:12px;color:var(--text3);margin-top:8px;">Nessun modulo H2 compilato.</div>'}</div>`;
+  }).join('');
+}
+
+// ── documenti dell'atleta presi dall'anagrafica ──
+function _docSocio(s,quale){
+  const docs=(s.documenti||[]).filter(d=>d.tipo===(quale==='visita'?'Visita medica':"Documento d'identità"));
+  const ultimo=docs.filter(d=>d.url).pop()||docs.filter(d=>d.data).pop()||null;
+  if(quale==='visita'&&linkApribile(s.visitaAllegato))return {url:linkApribile(s.visitaAllegato)};
+  return ultimo;
+}
+function h2cApriDoc(socioId,quale){
+  const s=DB.soci.find(x=>x.id===socioId);if(!s)return;
+  const d=_docSocio(s,quale);
+  if(!d){toast(`Nessun ${quale==='visita'?'certificato di visita medica':'documento di riconoscimento'} collegato in anagrafica`,'warning');return;}
+  if(d.url){apriLinkDocumento(d.url);return;}
+  // file allegato direttamente in anagrafica: si apre solo se è PDF o immagine
+  const m=String(d.data).match(/^data:((?:application\/pdf|image\/(?:png|jpe?g|gif|webp)));base64,(.+)$/);
+  if(!m){toast('Questo allegato non può essere aperto da qui: aprilo dall’anagrafica','warning');return;}
+  const bin=atob(m[2]),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+  window.open(URL.createObjectURL(new Blob([arr],{type:m[1]})),'_blank','noopener');
+}
+
+// ── apertura / bozza ──
+function h2cNuovo(campId){
+  const k=(DB.campionati||[]).find(x=>x.id===campId);if(!k)return;
+  _h2c={campId,m:{id:uid(),data:oggiLocale(),ora:'',avvId:'',avvNome:'',avvCitta:'',avvCodice:'',localita:'',impianto:'',partita:'',
+    manifestazione:k.manifestazione,serie:k.serie,girone:k.girone||'',eventoId:'',atleti:[],tecnici:{}},nuovo:true};
+  h2cMostra();
+}
+function h2cApri(campId,modId){
+  const k=(DB.campionati||[]).find(x=>x.id===campId),m=k&&(k.moduli||[]).find(x=>x.id===modId);if(!m)return;
+  const c=JSON.parse(JSON.stringify(m));c.atleti=c.atleti||[];c.tecnici=c.tecnici||{};
+  _h2c={campId,m:c,nuovo:false};h2cMostra();
+}
+function h2cMostra(){
+  const k=DB.campionati.find(x=>x.id===_h2c.campId);
+  document.getElementById('modal-h2c-title').textContent='Modulo H2 — '+k.nome;
+  h2cRender();
+  document.getElementById('modal-h2c').classList.add('open');
+}
+function h2cRender(){
+  const k=DB.campionati.find(x=>x.id===_h2c.campId),h=htmlTesto;
+  const gare=(DB.eventi||[]).filter(e=>e.tipo==='gara').sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
+  const barra=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:12px;"><span style="color:var(--text2);">Precompila da una gara del calendario:</span><select class="fsel" style="max-width:340px;" onchange="h2cDaGara(this.value);this.value='';"><option value="">—</option>${gare.map(e=>`<option value="${h(e.id)}">${formatDate(e.data)} · ${h(e.titolo)}</option>`).join('')}</select><span style="color:var(--text3);">I campi gialli si compilano a mano; il resto arriva da La mia struttura e dall’anagrafica.</span></div>`;
+  document.getElementById('h2c-body').innerHTML=`<style>${H2C_CSS}</style>${barra}${h2cHtml(k,_h2c.m,true)}`;
+}
+function h2cDaGara(id){
+  const ev=(DB.eventi||[]).find(x=>x.id===id);if(!ev||!_h2c)return;
+  const m=_h2c.m,a=(DB.avversari||[]).find(x=>x.id===ev.avversarioId);
+  m.eventoId=ev.id;m.data=ev.data||m.data;m.ora=ev.ora||'';
+  if(a){m.avvId=a.id;m.avvNome=a.nome;m.avvCitta=a.citta||'';}
+  else if(ev.avversarioNome){m.avvId='';m.avvNome=ev.avversarioNome;}
+  m.impianto=ev.strutturaNome||ev.luogo||'';
+  // trasferta se la struttura è dell'avversaria, in casa se è uno dei nostri impianti
+  if(a&&(a.strutture||[]).some(x=>x.id===ev.strutturaId))m.localita=a.citta||'';
+  else if((DB.impianti||[]).some(x=>x.id===ev.strutturaId))m.localita=DB.struttura?.citta||'';
+  if((ev.convocati||[]).length){
+    m.atleti=ev.convocati.map(i=>DB.soci.find(s=>s.id===i)).filter(Boolean).slice(0,H2C_RIGHE).map(s=>({socioId:s.id,ruolo:'',maglia:s.maglia||'',cap:''}));
+    if(ev.convocati.length>H2C_RIGHE)toast(`Convocati ${ev.convocati.length}: nel modulo ci sono solo ${H2C_RIGHE} righe`,'warning');
+  }
+  h2cRender();toast('Dati della gara inseriti','success');
+}
+
+// ── modifiche ──
+function h2cFill(k){const el=document.getElementById('h2c-f-'+k);if(el)el.value=_h2c.m[k]||'';}
+function h2cSet(k,v){if(_h2c&&H2C_CHIAVI.includes(k))_h2c.m[k]=v;}
+function h2cAvvNome(v){
+  const m=_h2c.m;m.avvNome=v;
+  const a=(DB.avversari||[]).find(x=>String(x.nome).trim().toLowerCase()===v.trim().toLowerCase());
+  m.avvId=a?a.id:'';if(a&&a.citta){m.avvCitta=a.citta;h2cFill('avvCitta');}
+}
+function h2cManif(man,serie){_h2c.m.manifestazione=man;_h2c.m.serie=serie;h2cRender();}
+function h2cSetAtleta(i,id){
+  const a=_h2c.m.atleti;
+  if(!id){if(i<a.length)a.splice(i,1);}
+  else{const s=DB.soci.find(x=>x.id===id);if(!s)return;const r={socioId:id,ruolo:'',maglia:s.maglia||'',cap:''};if(i<a.length)a[i]={...r,ruolo:a[i].ruolo};else a.push(r);}
+  h2cRender();
+}
+function h2cAtl(i,k,v){const r=_h2c.m.atleti[i];if(r&&['ruolo','maglia','cap'].includes(k))r[k]=v;}
+function h2cTecStaff(chiave,id){
+  const s=(DB.staff||[]).find(x=>x.id===id);
+  _h2c.m.tecnici[chiave]=s?{cognome:s.cognome||'',nome:s.nome||''}:{cognome:'',nome:''};
+  h2cFillTec(chiave);
+}
+function h2cFillTec(c){const t=_h2c.m.tecnici[c]||{};['cognome','nome'].forEach(k=>{const el=document.getElementById(`h2c-t-${c}-${k}`);if(el)el.value=t[k]||'';});}
+function h2cTec(chiave,k,v){if(!H2C_TEC.some(x=>x[0]===chiave)||!['cognome','nome'].includes(k))return;(_h2c.m.tecnici[chiave]=_h2c.m.tecnici[chiave]||{})[k]=v;}
+function h2cSalva(){
+  if(_isDemo){toast("🎭 Modalità demo — sola lettura","warning");return;}
+  const k=DB.campionati.find(x=>x.id===_h2c.campId);if(!k)return;
+  if(!k.moduli)k.moduli=[];
+  const i=k.moduli.findIndex(x=>x.id===_h2c.m.id);
+  const copia=JSON.parse(JSON.stringify(_h2c.m));
+  if(i>=0)k.moduli[i]=copia;else k.moduli.push(copia);
+  saveDB();renderCampionati();toast('Modulo H2 salvato','success');
+}
+
+// ── stampa / PDF: pagina senza pulsanti né campi, dal modulo aperto o da uno salvato ──
+function h2cStampa(campId,modId){
+  let k,m;
+  if(campId){k=(DB.campionati||[]).find(x=>x.id===campId);m=k&&(k.moduli||[]).find(x=>x.id===modId);}
+  else if(_h2c){k=DB.campionati.find(x=>x.id===_h2c.campId);m=_h2c.m;}
+  if(!k||!m)return;
+  const w=window.open('','_blank');
+  if(!w){toast('Il browser ha bloccato la finestra: consenti i popup per questo sito','error');return;}
+  const titolo=`Modulo H2 - ${k.nome}${m.data?' - '+m.data:''}`;
+  w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>${htmlTesto(titolo)}</title><style>${H2C_CSS}@page{size:A4;margin:8mm;}html,body{margin:0;background:#fff;}.h2p{padding:0;font-size:10px;}.h2p td,.h2p th{height:15px;}</style></head><body>${h2cHtml(k,m,false)}</body></html>`);
+  w.document.close();w.focus();setTimeout(()=>w.print(),300);
+}
+
+const H2C_CSS='.h2p{font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#000;background:#fff;padding:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.h2p table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:9px;}.h2p td,.h2p th{border:1px solid #000;padding:1px 4px;font-weight:normal;height:19px;vertical-align:middle;overflow:hidden;}.h2p .g{background:#d9d9d9;}.h2p .c{text-align:center;}.h2p .t{font-size:13px;font-weight:bold;text-align:center;color:#1a237e;margin:2px 0 10px;}.h2p input,.h2p select{font:inherit;color:#000;background:#fffbe6;border:1px solid #c9b86b;width:100%;box-sizing:border-box;padding:0 2px;height:18px;}.h2p .sel{font-weight:bold;border:1.5px solid #000;border-radius:50%;padding:0 5px;}.h2p .clk{cursor:pointer;}.h2p .clk:hover{background:#fff3c4;}.h2p .ro{background:#f3f3f3;}.h2p .b{padding:0 4px;font-size:12px;cursor:pointer;border:1px solid #888;background:#fff;border-radius:4px;}.h2p .b.off{opacity:.35;}.h2p .avv{font-size:9px;font-style:italic;}.h2p .w{cursor:help;}.h2p .fine{font-size:9.5px;font-style:italic;margin:-3px 0 7px;}';
+
+function h2cHtml(k,m,edit){
+  const h=htmlTesto,st=DB.struttura||{};
+  // campo di testo: in modifica un input giallo, in stampa il solo testo
+  const f=(key,tipo)=>edit?`<input id="h2c-f-${key}" type="${tipo||'text'}" value="${h(m[key])}" oninput="h2cSet('${key}',this.value)">`:h(tipo==='date'?(m[key]?formatDate(m[key]):''):m[key]);
+  const cg=a=>'<colgroup>'+a.map(x=>`<col style="width:${x}%">`).join('')+'</colgroup>';
+  // Società
+  let o=`<div class="h2p"><div class="t">Modulo Skate Italia HOCKEY INLINE – H2 Versione 2026/27</div>`;
+  o+=`<table>${cg([10,38,6,24,9,13])}<tr><td class="g">Società:</td><td class="ro">${h(st.nome)}</td><td class="g c">di:</td><td class="ro">${h(st.citta)}</td><td class="g c">Codice:</td><td class="ro">${h(st.codiceFisr)}</td></tr></table>`;
+  // Colori divisa
+  o+=`<table>${cg([16,42,42])}<tr><td class="g" rowspan="2">Colori della divisa di gioco:</td><td class="g c">Maglie</td><td class="g c">Pantaloni</td></tr><tr><td class="ro">${h(st.divisaMaglie)}</td><td class="ro">${h(st.divisaPantaloni)}</td></tr></table>`;
+  // Manifestazione
+  o+=`<table>${cg([16,4,5.8,5.8,5.8,5.8,5.8,5.8,5.8,5.8,5.8,5.8,5.8,16])}<tr><td class="g">Manifestazione:</td><td class="g"></td><td class="g c" colspan="11">SERIE</td><td class="g c">GIRONE</td></tr>`;
+  Object.keys(H2C_MANIF).forEach(nome=>{
+    const attiva=m.manifestazione===nome;
+    o+=`<tr><td class="g">${nome}</td><td class="c">${attiva?'X':''}</td>`;
+    H2C_SERIE.forEach(se=>{
+      if(!H2C_MANIF[nome].includes(se)){o+='<td></td>';return;}
+      const sel=attiva&&m.serie===se;
+      o+=`<td class="c${edit?' clk':''}"${edit?` onclick="h2cManif('${nome}','${se}')" title="Seleziona ${nome} ${se}"`:''}>${sel?`<span class="sel">${se}</span>`:se}</td>`;
+    });
+    o+=`<td>${attiva?f('girone'):''}</td></tr>`;
+  });
+  o+='</table>';
+  // Incontro con
+  const dlAvv=edit?`<datalist id="h2c-dl-avv">${(DB.avversari||[]).map(a=>`<option value="${h(a.nome)}">`).join('')}</datalist>`:'';
+  const av=(DB.avversari||[]).find(x=>x.id===m.avvId);
+  const dlImp=edit?`<datalist id="h2c-dl-imp">${[...(av?.strutture||[]).map(x=>x.nome),...(DB.impianti||[]).map(x=>x.nome)].map(n=>`<option value="${h(n)}">`).join('')}</datalist>`:'';
+  const avvInp=edit?`<input id="h2c-f-avvNome" list="h2c-dl-avv" value="${h(m.avvNome)}" oninput="h2cSet('avvNome',this.value)" onchange="h2cAvvNome(this.value)">`:h(m.avvNome);
+  const impInp=edit?`<input id="h2c-f-impianto" list="h2c-dl-imp" value="${h(m.impianto)}" oninput="h2cSet('impianto',this.value)">`:h(m.impianto);
+  o+=`${dlAvv}${dlImp}<table>${cg([10,38,6,24,9,13])}<tr><td class="g c" colspan="6">INCONTRO CON</td></tr>`
+    +`<tr><td class="g">Società:</td><td>${avvInp}</td><td class="g c">di:</td><td>${f('avvCitta')}</td><td class="g c">Codice:</td><td>${f('avvCodice')}</td></tr>`
+    +`<tr><td class="g">Località:</td><td>${f('localita')}</td><td class="g c">giorno:</td><td>${f('data','date')}</td><td class="g c">ora:</td><td>${f('ora','time')}</td></tr>`
+    +`<tr><td class="g">Impianto:</td><td colspan="5">${impInp}</td></tr><tr><td class="g">Partita:</td><td colspan="5">${f('partita')}</td></tr></table>`;
+  // Atleti
+  const eleg=DB.soci.filter(s=>s.tipologia!=='tecnico'&&s.stato!=='inattivo'&&s.tipologia!=='staff').sort((a,b)=>`${a.cognome} ${a.nome}`.localeCompare(`${b.cognome} ${b.nome}`,'it'));
+  const usati=new Set(m.atleti.map(a=>a.socioId));
+  const opz=(s)=>`<option value="${h(s.id)}">${h(s.cognome)} ${h(s.nome)}</option>`;
+  const oggi=oggiLocale();
+  const tipoDoc={CI:"C.I.",Passaporto:'Pass.',Patente:'Pat.'};
+  o+=`<table>${edit?cg([14,24,17,7,14,10,14]):cg([17,27,22,8,13,13])}<tr><td class="g c" colspan="${edit?7:6}">Elenco Nominativo degli atleti presenti<div class="avv">(indicare il Capitano=C e il Vice=VC nella colonna Numero di Maglia)</div></td></tr><tr><td class="g">Tipo e N. doc.</td><td class="g">Cognome</td><td class="g">Nome</td><td class="g c">Ruolo</td><td class="g c">Numero maglia</td><td class="g c">Matricola</td>${edit?'<td class="g c" title="Documenti dell’anagrafica">Doc.</td>':''}</tr>`;
+  for(let i=0;i<H2C_RIGHE;i++){
+    const r=m.atleti[i],s=r&&DB.soci.find(x=>x.id===r.socioId);
+    if(!r){
+      const sc=edit?`<select onchange="h2cSetAtleta(${i},this.value)"><option value="">— aggiungi atleta —</option>${eleg.filter(x=>!usati.has(x.id)).map(opz).join('')}</select>`:'';
+      o+=`<tr><td></td><td>${sc}</td><td></td><td class="c">${!edit&&(i===0||i===H2C_RIGHE-1)?'POR':''}</td><td></td><td></td>${edit?'<td></td>':''}</tr>`;
+      continue;
+    }
+    if(!s){o+=`<tr><td colspan="${edit?7:6}" style="color:#b00;">Atleta non più in anagrafica${edit?` <button class="b" onclick="h2cSetAtleta(${i},'')">✕ togli</button>`:''}</td></tr>`;continue;}
+    const doc=[tipoDoc[s.docTipo]||s.docTipo||'',s.docNumero||''].filter(Boolean).join(' ');
+    let avvisi=[];
+    if(!s.docNumero)avvisi.push('documento di riconoscimento non compilato');
+    if(!s.tesseraFisr)avvisi.push('matricola (tessera FISR) mancante');
+    if(s.tesseraFisrScad&&s.tesseraFisrScad<oggi)avvisi.push('tessera FISR scaduta');
+    if(!s.visitaScad)avvisi.push('visita medica non registrata');else if(s.visitaScad<oggi)avvisi.push('visita medica scaduta');
+    if(s.docScadenza&&s.docScadenza<oggi)avvisi.push('documento scaduto');
+    const sc=edit?`<select onchange="h2cSetAtleta(${i},this.value)"><option value="">✕ togli dall’elenco</option>${[s,...eleg.filter(x=>!usati.has(x.id))].map(x=>`<option value="${h(x.id)}"${x.id===s.id?' selected':''}>${h(x.cognome)} ${h(x.nome)}</option>`).join('')}</select>`:h(s.cognome);
+    const ruolo=edit?`<select onchange="h2cAtl(${i},'ruolo',this.value)"><option value=""></option><option value="POR"${r.ruolo==='POR'?' selected':''}>POR</option></select>`:h(r.ruolo);
+    const mag=edit?`<div style="display:flex;gap:2px;"><input value="${h(r.maglia)}" style="width:50%" oninput="h2cAtl(${i},'maglia',this.value)"><select style="width:50%" onchange="h2cAtl(${i},'cap',this.value)"><option value=""></option><option value="C"${r.cap==='C'?' selected':''}>C</option><option value="VC"${r.cap==='VC'?' selected':''}>VC</option></select></div>`:h([r.maglia,r.cap].filter(Boolean).join(' '));
+    const bot=edit?`<td class="c" style="white-space:nowrap;">${avvisi.length?`<span class="w" title="${h(avvisi.join(' · '))}">⚠️</span>`:''}<span class="b${_docSocio(s,'id')?'':' off'}" title="Documento di riconoscimento" onclick="h2cApriDoc('${h(s.id)}','id')">🪪</span> <span class="b${_docSocio(s,'visita')?'':' off'}" title="Visita medica" onclick="h2cApriDoc('${h(s.id)}','visita')">🏥</span></td>`:'';
+    o+=`<tr><td class="${edit?'ro':''}">${h(doc)}</td><td>${sc}</td><td class="${edit?'ro':''}">${h(s.nome)}</td><td class="c">${ruolo}</td><td class="c">${mag}</td><td class="c ${edit?'ro':''}">${h(s.tesseraFisr)}</td>${bot}</tr>`;
+  }
+  o+='</table>';
+  // Tecnici e dirigenti
+  const stf=(DB.staff||[]).filter(x=>x.stato!=='inattivo').sort((a,b)=>`${a.cognome} ${a.nome}`.localeCompare(`${b.cognome} ${b.nome}`,'it'));
+  o+=`<table>${edit?cg([30,25,25,20]):cg([36,32,32])}<tr><td class="g c" colspan="${edit?4:3}">Elenco nominativo Tecnici e Dirigenti con tessera gara Skate Italia</td></tr><tr><td class="g"></td><td class="g">Cognome</td><td class="g">Nome</td>${edit?'<td class="g">Da staff</td>':''}</tr>`;
+  H2C_TEC.forEach(([c,lbl])=>{
+    const t=m.tecnici[c]||{};
+    const cell=k2=>edit?`<input id="h2c-t-${c}-${k2}" value="${h(t[k2])}" oninput="h2cTec('${c}','${k2}',this.value)">`:h(t[k2]);
+    o+=`<tr><td class="g">${lbl}</td><td>${cell('cognome')}</td><td>${cell('nome')}</td>${edit?`<td><select onchange="h2cTecStaff('${c}',this.value);this.value='';"><option value="">—</option>${stf.map(x=>`<option value="${h(x.id)}">${h(x.cognome)} ${h(x.nome)}</option>`).join('')}</select></td>`:''}</tr>`;
+  });
+  o+='</table>';
+  o+=`<table>${cg([34,33,33])}<tr><td style="height:46px;vertical-align:top;">Firma Dirigente Accompagnatore</td><td style="vertical-align:top;">Firma del Capitano</td><td style="vertical-align:top;" class="c">Visto del 1° Arbitro</td></tr></table>`;
+  o+=`<div class="fine">AVVERTENZE – Il presente modulo dovrà essere debitamente compilato dalla società e presentato all’arbitro, in duplice copia, 45 minuti prima dell’ora fissata per l’inizio dell’incontro, unitamente ai documenti di riconoscimento previsti dalle norme dei dirigenti, tecnici e giocatori.</div>`;
+  o+=`<div style="display:inline-block;border:1px solid #000;padding:2px 6px;font-weight:bold;font-size:10px;">Modulo Skate Italia HIL – H2 Versione 2026/27</div></div>`;
+  return o;
+}
+
 // ═══ MODULO H2 ════════════════════════════════════════════
 function apriModuloH2(eventoId){
   const ev=DB.eventi.find(x=>x.id===eventoId);if(!ev)return;
@@ -6939,7 +7241,7 @@ async function confirmRestore(){
 function exportBackup(idx){const bk=JSON.parse(localStorage.getItem(BACKUP_KEY)||'[]'),b=bk[idx];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b.data],{type:'application/json'}));a.download=`spartans_backup_${b.ts.slice(0,10)}.json`;a.click();}
 
 // ═══ RENDER ALL ═══════════════════════════════════════════
-function renderAll(){initPulsantiApriLink();migraConsiglioDirettivo();initStagioneDefault();updateBadges();renderDashboard();if(currentPage==='stagioni')renderStagioni();if(currentPage==='struttura')loadStrutturaForm();if(currentPage==='anagrafiche'){applyFilters();renderStaff();renderMacrogruppi();}if(currentPage==='abbonamenti'){renderPiani();renderAbbAttivi();}if(currentPage==='corsi')renderCorsi();if(currentPage==='presenze')initPresenze();if(currentPage==='impianti')renderImpianti();if(currentPage==='avversari')renderAvversari();if(currentPage==='maestri')renderMaestri();if(currentPage==='amministrazione')renderAmministrazione();if(currentPage==='calendario')renderCalendar();if(currentPage==='comunicazioni')initComunicazioni();if(currentPage==='valutazioni')renderValutazioni();if(currentPage==='comunicati-fisr')initComunicatiFisr();if(currentPage==='genera-documenti')initGeneraDocumenti();if(currentPage==='book-allenamenti')renderBookAllenamenti();
+function renderAll(){initPulsantiApriLink();migraConsiglioDirettivo();initStagioneDefault();updateBadges();renderDashboard();if(currentPage==='stagioni')renderStagioni();if(currentPage==='struttura')loadStrutturaForm();if(currentPage==='anagrafiche'){applyFilters();renderStaff();renderMacrogruppi();}if(currentPage==='abbonamenti'){renderPiani();renderAbbAttivi();}if(currentPage==='corsi')renderCorsi();if(currentPage==='presenze')initPresenze();if(currentPage==='impianti')renderImpianti();if(currentPage==='avversari')renderAvversari();if(currentPage==='campionati')renderCampionati();if(currentPage==='maestri')renderMaestri();if(currentPage==='amministrazione')renderAmministrazione();if(currentPage==='calendario')renderCalendar();if(currentPage==='comunicazioni')initComunicazioni();if(currentPage==='valutazioni')renderValutazioni();if(currentPage==='comunicati-fisr')initComunicatiFisr();if(currentPage==='genera-documenti')initGeneraDocumenti();if(currentPage==='book-allenamenti')renderBookAllenamenti();
   setTimeout(checkNuoviComunicatiFisr,3000);
 }
 
@@ -9221,6 +9523,8 @@ const GUIDA_VOCI=[
   {cat:'👤 Anagrafiche',titolo:'Assegnare un atleta a più macrogruppi',testo:'Crea i macrogruppi in Anagrafiche → Macrogruppi. Poi apri la scheda dell\'atleta e, nel tab Anagrafica, spunta tutti i macrogruppi di cui fa parte e salva. Nel tab Atleti il filtro per macrogruppo mostra chiunque ne faccia parte, anche se è iscritto pure ad altri.',tag:'macrogruppo macrogruppi multipli assegnare atleta camp'},
   {cat:'🏛️ Struttura',titolo:'Gestire le società avversarie',testo:'In Struttura → Avversari premi "+ Nuova avversaria". Inserisci società, città, sito e note organizzative; con "+ Responsabile" e "+ Struttura" aggiungi tutti i referenti (nome, ruolo, telefono, email) e i campi di gara (nome, indirizzo, note). Dalla scheda puoi chiamare, scrivere un\'email o aprire l\'indirizzo su Google Maps. La casella di ricerca trova anche responsabili e strutture.'},
   {cat:'📅 Calendario',titolo:'Collegare una gara ad avversaria e struttura',testo:'Nella gara scegli l\'Avversaria e la Struttura di gara: puoi usare le strutture dell\'avversaria (trasferta) o I nostri impianti (in casa). Il Luogo si compila da solo e resta modificabile. Il titolo della gara va scritto a mano. Se poi cambi l\'indirizzo nell\'anagrafica, le gare già salvate non cambiano: riaprile e riseleziona la struttura. I contatti dei responsabili non vengono inviati a Google Calendar.'},
+  {cat:'🏆 Stagioni',titolo:'Compilare il modulo H2 dei campionati',testo:'Vai su Campionati → "+ Nuova squadra / categoria" (nome, manifestazione, serie, girone, corso collegato). Poi "+ Nuovo modulo H2": scegli una gara del calendario per precompilare data, ora, avversaria, impianto e convocati, oppure compila a mano i campi gialli. Società, codice, colori divisa (La mia struttura), cognome, nome, documento e matricola degli atleti arrivano dall\'anagrafica. Con i pulsanti 🪪 e 🏥 apri il documento di riconoscimento e la visita medica collegati in anagrafica; ⚠️ segnala dati mancanti o scaduti. "Stampa / Salva PDF" apre la pagina senza pulsanti: nella finestra di stampa scegli "Salva come PDF" oppure stampa le copie.'},
+  {cat:'🏛️ Struttura',titolo:'Codice FISR e colori della divisa',testo:'In La mia struttura, accanto ad Affiliazione federale, inserisci il Codice società FISR / Skate Italia e i colori di Maglie e Pantaloni: compaiono nell\'intestazione del modulo H2.'},
   {cat:'📅 Calendario',titolo:'Sincronizzazione Google Calendar',testo:'Sincronizza in automatico, ogni ora, gli eventi, le scadenze di atleti, staff e sponsor e i compleanni (scadenze e compleanni solo come numero, senza nomi: «2 compleanni» il giorno X, i nominativi si vedono in Dashboard → Prossimi eventi) con un calendario Google (a senso unico: app → Google; le modifiche fatte su Google vengono sovrascritte). Configurazione una tantum: 1) su Google Calendar crea un calendario secondario "Spartans Manager" e, nelle sue impostazioni, condividilo con l\'email dell\'account di servizio del calendario con permesso "Apporta modifiche agli eventi" (la condivisione del calendario principale non vale per quello secondario); 2) su Google Cloud crea un secondo account di servizio per la sola lettura del database e scarica la chiave JSON; poi, nel progetto Firebase che contiene il database (non in quello dell\'account), vai in IAM → Concedi l\'accesso, inserisci l\'email di quell\'account e dagli il ruolo "Firebase Viewer" (o "Firebase Realtime Database Viewer"); 3) su GitHub, Settings → Secrets → Actions, salva le chiavi come FIREBASE_SA_JSON (lettura database) e GOOGLE_SA_JSON (calendario) e aggiungi la variabile FIREBASE_DB_URL; 4) in La mia struttura attiva la sincronizzazione, incolla l\'ID del calendario (Integra il calendario → ID calendario, termina con @group.calendar.google.com) e salva; 5) lancia il workflow una volta con "simula" attivo e controlla i conteggi, poi senza. Se il calendario smette di aggiornarsi, riattiva il workflow da Actions (GitHub spegne i job pianificati dopo circa 60 giorni senza attività nel repository). Non incollare mai le chiavi in chat o nel codice.',tag:'google calendar sincronizzazione sync calendario promemoria'},
   {cat:'💰 Amministrazione',titolo:'Saldo conto corrente e saldo cassa',testo:'Nel tab "Riepilogo" di Amministrazione, oltre al saldo totale, vedi separatamente il saldo del conto corrente e il saldo della cassa. Ogni movimento (entrata o uscita) finisce in uno dei due in base al Metodo scelto: Bonifico, Carta, POS e Altro aggiornano il conto corrente; Contanti aggiorna la cassa (un movimento senza metodo conta come cassa). Il saldo parte dai valori reali del 05/10/2026 (c/c €1.670, cassa €80) e si aggiorna con i movimenti; Se vuoi spostare un movimento da un conto all\'altro, modificalo (✏️) e cambia il Metodo. La Prima nota mostra lo stesso dettaglio per il periodo filtrato.',tag:'saldo conto corrente cassa contanti bonifico carta pos altro riepilogo metodo di pagamento'},
   {cat:'👤 Anagrafiche',titolo:'Aggiungere un nuovo atleta',testo:'Vai su Anagrafiche → Atleti → "+ Nuovo atleta". Compila i dati nei 6 tab: Anagrafica, Sanitario, Genitori, Taglie, Pagamenti, Documenti. Il campo "Tipologia" distingue tra Atleta e Amatore.',tag:'atleta aggiungere nuovo socio'},
@@ -9898,7 +10202,7 @@ function fbInit(){
           // Pulizia completa dopo sessione demo
           fbListenerActive=false;
           localStorage.removeItem('spartans_db');
-          DB={struttura:{nome:'',telefono:'',email:'',web:'',piva:'',cf:'',tipo:'ASD',natura:'Club',anno:'',citta:'',cap:'',provincia:'',regimeFiscale:'RF01',iban:'',indirizzo:'',descr:'',logo:'',sport:[],documenti:[]},soci:[],staff:[],macrogruppi:[],piani:[],abbonamenti:[],corsi:[],impianti:[],avversari:[],maestri:[],entrate:[],uscite:[],eventi:[],presenze:{},stagioni:[],stagioniArchivio:[],quoteAtleti:[],valutazioni:{},fisrLetture:{},fisrStagioniCustom:{generali:{},campionati:{}}};
+          DB={struttura:{nome:'',telefono:'',email:'',web:'',piva:'',cf:'',tipo:'ASD',natura:'Club',anno:'',citta:'',cap:'',provincia:'',regimeFiscale:'RF01',iban:'',indirizzo:'',descr:'',logo:'',sport:[],documenti:[]},soci:[],staff:[],macrogruppi:[],piani:[],abbonamenti:[],corsi:[],impianti:[],avversari:[],campionati:[],maestri:[],entrate:[],uscite:[],eventi:[],presenze:{},stagioni:[],stagioniArchivio:[],quoteAtleti:[],valutazioni:{},fisrLetture:{},fisrStagioniCustom:{generali:{},campionati:{}}};
           const banner=document.getElementById('demo-banner');if(banner)banner.remove();
         }
         driveSetStatus('','Non connesso');
@@ -9956,7 +10260,7 @@ async function fbLoadData(){
       await fbSaveNow();
     }
     // Mostra changelog se versione aggiornata
-    const CURRENT_VER='6.10.0';
+    const CURRENT_VER='6.11.0';
     if(localStorage.getItem('sm_last_version')!==CURRENT_VER){
       setTimeout(()=>{
         document.getElementById('modal-changelog')?.classList.add('open');

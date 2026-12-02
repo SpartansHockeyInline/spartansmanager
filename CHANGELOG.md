@@ -2,6 +2,20 @@
 
 ---
 
+## v6.11.0 · Dicembre 2026
+
+### Novità — Sezione «Campionati» e modulo H2 Skate Italia 2026/27
+- Nuova voce di menu **Campionati** e nuova raccolta `DB.campionati`: `{id,nome,corsoId,corsoNome,manifestazione,serie,girone,note,moduli:[...]}`. Parte vuota; nessuna migrazione.
+- Ogni modulo H2 salva solo le scelte (data, ora, avversaria, impianto, righe atleti con ruolo/maglia/C-VC, tecnici e dirigenti). Cognome, nome, tipo e numero documento, matricola (`tesseraFisr`), società, città, codice e colori divisa sono letti al momento dall'anagrafica e da «La mia struttura»: una correzione in anagrafica si riflette nei moduli.
+- Il modulo a schermo riproduce l'impaginazione ufficiale (15 righe atleti, 7 ruoli tecnici/dirigenti, firme e avvertenze). Pulsanti 🪪 e 🏥 aprono il documento di riconoscimento e il certificato di visita presi dall'anagrafica (link Drive o file PDF/immagine allegato); ⚠️ segnala documento, matricola, tessera o visita mancanti/scaduti.
+- Precompilazione da una gara del calendario (avversaria, struttura, convocati). La località è quella dell'avversaria se la struttura è sua, quella dell'ASD se è un nostro impianto.
+- **Stampa / Salva PDF**: apre una pagina A4 senza pulsanti né campi e usa la finestra di stampa del browser («Salva come PDF» o stampa delle copie). Nessuna libreria aggiunta.
+- «La mia struttura»: nuovi campi `codiceFisr`, `divisaMaglie`, `divisaPantaloni`.
+- Guida in-app: nuove voci «Compilare il modulo H2 dei campionati» e «Codice FISR e colori della divisa».
+- Limiti: il vecchio pulsante «Modulo H2» nel dettaglio gara resta invariato (layout non ufficiale); il logo Skate Italia non è riprodotto; massimo 15 atleti per modulo come nel modulo ufficiale; come sempre dopo l'aggiornamento riaprire l'app su tutti i dispositivi prima di salvare.
+
+---
+
 ## v6.10.0 · Dicembre 2026
 
 ### Novità — Sezione «Avversari» e collegamento alle gare
