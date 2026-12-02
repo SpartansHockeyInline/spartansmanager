@@ -2,6 +2,14 @@
 
 ---
 
+## v6.11.1 · Dicembre 2026
+
+### Novità e fix — Modulo H2
+- **Logo Skate Italia** in testa al modulo (immagine JPEG incorporata di circa 10 KB, tratta dal modulo ufficiale che la federazione distribuisce alle società), anche nella stampa/PDF.
+- **Fix**: nella riga di un atleta già scelto, il menu «Cognome» mostrava «Cognome Nome» e il nome compariva due volte. Ora mostra solo il cognome; l'elenco degli altri atleti disponibili resta con nome completo.
+
+---
+
 ## v6.11.0 · Dicembre 2026
 
 ### Novità — Sezione «Campionati» e modulo H2 Skate Italia 2026/27
