@@ -495,7 +495,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
     <span class="dlabel" id="drive-label">Non connesso</span>
     <span class="presence-badge" id="presence-badge" style="display:none;" onclick="mostraPresenzaDettaglio()" title="Clicca per i dettagli"></span>
   </div>
-  <div id="app-footer" onclick="document.getElementById('modal-changelog').classList.add('open')" title="Clicca per vedere il changelog">Spartans Manager · v6.11.1 · Dicembre 2026 ℹ️</div>
+  <div id="app-footer" onclick="document.getElementById('modal-changelog').classList.add('open')" title="Clicca per vedere il changelog">Spartans Manager · v6.12.0 · Dicembre 2026 ℹ️</div>
   <div class="dacts">
     <span id="live-indicator" style="display:none;font-size:11px;color:var(--blue);"><span class="live-pulse"></span>Aggiornamento...</span>
     <button onclick="driveForceSave()" id="btn-drive-save" style="display:none">💾 Salva ora</button>
@@ -2021,6 +2021,9 @@ tbody td{padding:10px 13px;vertical-align:middle;}
         <div class="fgroup m-ev-gara"><label>Struttura di gara</label><select class="fsel" id="m-ev-struttura" onchange="evStrutturaCambiata()"></select></div>
         <div class="fgroup"><label>Luogo</label><input class="fi" id="m-ev-luogo"></div>
         <div class="fgroup"><label>Squadra <span style="font-weight:400;color:var(--text3);">(facoltativa)</span></label><select class="fsel" id="m-ev-squadra"></select></div>
+        <div class="fgroup m-ev-gara"><label>Gol nostri <span style="font-weight:400;color:var(--text3);">(a gara finita)</span></label><input class="fi" id="m-ev-gol-noi" type="number" min="0" inputmode="numeric"></div>
+        <div class="fgroup m-ev-gara"><label>Gol avversari</label><input class="fi" id="m-ev-gol-avv" type="number" min="0" inputmode="numeric"></div>
+        <div class="fgroup s2 m-ev-gara"><label>Marcatori <span style="font-weight:400;color:var(--text3);">(facoltativo)</span></label><textarea class="fta" id="m-ev-marcatori" placeholder="es. 10 Rossi (2), 7 Bianchi"></textarea></div>
         <div class="fgroup s2"><label>Note</label><textarea class="fta" id="m-ev-note"></textarea></div>
         <div class="fgroup s2" id="m-ev-fatto-wrap" style="display:none;"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="m-ev-fatto" style="width:auto;"> ✅ Già completata</label></div>
       </div>
@@ -2053,6 +2056,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
       <button class="btn btn-s btn-sm" id="btn-evd-edit" style="display:none;">✏️ Modifica</button>
       <button class="btn btn-s btn-sm" id="btn-evd-done" style="display:none;"></button>
       <button class="btn btn-s btn-sm" id="btn-evd-h2" style="display:none;">📋 Modulo H2</button>
+      <button class="btn btn-s btn-sm" id="btn-evd-fisr" style="display:none;">⏱️ Gestione gara FISR</button>
       <button class="btn btn-s btn-sm" id="btn-evd-conv" style="display:none;">👥 Convocazioni</button>
       <button class="btn btn-s" onclick="closeModal('modal-evento-detail')">Chiudi</button>
     </div>
@@ -2119,6 +2123,13 @@ tbody td{padding:10px 13px;vertical-align:middle;}
   <div class="modal wide">
     <div class="mh"><div class="mt">📋 Changelog — Spartans Manager</div><button class="mc" onclick="closeModal('modal-changelog')">✕</button></div>
     <div class="mb" style="max-height:70vh;overflow-y:auto;">
+
+      <div class="cl-entry">
+        <div class="cl-ver">v6.12.0 · Dicembre 2026</div>
+        <div class="cl-section">Novità — Gare</div>
+        <div class="cl-item"><strong>⏱️ Gestione gara FISR</strong>: nel dettaglio di una gara un pulsante apre la piattaforma federale per la gestione della partita (cronometrista). L'app non salva né invia credenziali: l'accesso lo fai tu.</div>
+        <div class="cl-item"><strong>Risultato e marcatori</strong>: nella gara puoi inserire a mano, a partita finita, gol nostri, gol avversari e marcatori; compaiono nel dettaglio. Campi facoltativi: le gare già salvate non cambiano.</div>
+      </div>
 
       <div class="cl-entry">
         <div class="cl-ver">v6.11.1 · Dicembre 2026</div>
@@ -3260,7 +3271,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 <input type="file" id="import-input" accept=".json" style="display:none;" onchange="handleImport(event)">
 <script>
 // ═══ DB ═══════════════════════════════════════════════════
-const APP_VERSION = 'v6.11.1 · Dicembre 2026';
+const APP_VERSION = 'v6.12.0 · Dicembre 2026';
 // Data locale 'YYYY-MM-DD' (NON UTC): toISOString() tra 00:00 e 02:00 ora italiana restituirebbe il giorno prima.
 // Usare questa per "oggi"; toISOString() resta corretto solo per i timestamp (creato, ts) e per date derivate da stringhe ISO.
 function oggiLocale(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -5728,8 +5739,14 @@ function evStrutturaCambiata(){
 }
 // Campi da salvare nella gara. Per gli altri tipi di evento vengono rimossi.
 function evApplicaAvversario(obj,old){
-  const campi=['avversarioId','avversarioNome','strutturaId','strutturaNome'];
+  const campi=['avversarioId','avversarioNome','strutturaId','strutturaNome','golNoi','golAvv','marcatori'];
   if(obj.tipo!=='gara'){campi.forEach(k=>delete obj[k]);return obj;}
+  // Risultato inserito a mano a gara finita: campo vuoto = non inserito (mai 0 implicito).
+  const gn=document.getElementById('m-ev-gol-noi').value.trim(),ga=document.getElementById('m-ev-gol-avv').value.trim();
+  if(gn!==''&&!isNaN(+gn)&&+gn>=0)obj.golNoi=Math.floor(+gn);else delete obj.golNoi;
+  if(ga!==''&&!isNaN(+ga)&&+ga>=0)obj.golAvv=Math.floor(+ga);else delete obj.golAvv;
+  const mc=document.getElementById('m-ev-marcatori').value.trim();
+  if(mc)obj.marcatori=mc;else delete obj.marcatori;
   const avvId=document.getElementById('m-ev-avversario').value,sId=document.getElementById('m-ev-struttura').value;
   const a=(DB.avversari||[]).find(x=>x.id===avvId);
   const {avversaria,nostre}=_evStrutture(avvId);
@@ -6102,7 +6119,13 @@ function editEvento(id){
   document.getElementById('m-ev-squadra').value=ev.squadraId||'';
   document.getElementById('m-ev-note').value=ev.note||'';
   document.getElementById('m-ev-fatto').checked=!!ev.fatto;
+  document.getElementById('m-ev-gol-noi').value=ev.golNoi!=null?ev.golNoi:'';
+  document.getElementById('m-ev-gol-avv').value=ev.golAvv!=null?ev.golAvv:'';
+  document.getElementById('m-ev-marcatori').value=ev.marcatori||'';
 }
+// Apre la piattaforma federale per la gestione della gara (cronometrista). Nessuna credenziale è salvata nell'app: l'accesso lo fa l'utente.
+const FISR_GARA_URL='https://sidgad.cloud/fisr/acceso.php?redirect_to=https%3A%2F%2Fsidgad.cloud%2Ffisr%2Fintranet%2F&reauth=1';
+function apriGestioneGaraFisr(){window.open(FISR_GARA_URL,'_blank','noopener');}
 function toggleEventoFatto(id){
   if(_isDemo){toast("🎭 Modalità demo — sola lettura","warning");return;}
   const ev=DB.eventi.find(x=>x.id===id);if(!ev)return;
@@ -6124,8 +6147,9 @@ function showEventDetail(id){
         :`<div style="font-size:12px;font-weight:600;color:${d<=7?'var(--yellow)':'var(--text2)'};">⏳ ${d===0?'Scade oggi':d===1?'Scade domani':'Scade tra '+d+' giorni'}</div>`;
     }else stato='<div style="font-size:12px;color:var(--text2);">⏳ Da completare</div>';
   }
-  document.getElementById('modal-evd-body').innerHTML=`<div style="display:flex;flex-direction:column;gap:9px;"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:17px;${ev.fatto?'text-decoration:line-through;':''}">${htmlTesto(ev.titolo)}</div><div style="font-size:12px;color:var(--text2);">📅 ${formatDate(ev.data)}${ev.ora?' · '+htmlTesto(ev.ora):''}${ev.luogo?' · '+htmlTesto(ev.luogo):''}</div>${stato}${ev.squadraNome?`<div style="font-size:13px;">🏒 ${htmlTesto(ev.squadraNome)}</div>`:''}${ev.avversarioNome?`<div style="font-size:13px;">⚔️ Avversaria: <strong>${htmlTesto(ev.avversarioNome)}</strong></div>`:''}${ev.convocati?.length?`<div style="font-size:13px;">👥 Convocati: <strong>${ev.convocati.length}</strong></div>`:''}${ev.autoCorsoId?'<div style="font-size:11px;color:var(--text3);">⚡ Allenamento generato automaticamente</div>':''}${ev.note?`<div style="font-size:12px;color:var(--text2);padding:9px;background:var(--surface2);border-radius:7px;">${htmlTesto(ev.note)}</div>`:''}</div>`;
+  document.getElementById('modal-evd-body').innerHTML=`<div style="display:flex;flex-direction:column;gap:9px;"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:17px;${ev.fatto?'text-decoration:line-through;':''}">${htmlTesto(ev.titolo)}</div><div style="font-size:12px;color:var(--text2);">📅 ${formatDate(ev.data)}${ev.ora?' · '+htmlTesto(ev.ora):''}${ev.luogo?' · '+htmlTesto(ev.luogo):''}</div>${stato}${ev.squadraNome?`<div style="font-size:13px;">🏒 ${htmlTesto(ev.squadraNome)}</div>`:''}${ev.avversarioNome?`<div style="font-size:13px;">⚔️ Avversaria: <strong>${htmlTesto(ev.avversarioNome)}</strong></div>`:''}${ev.golNoi!=null&&ev.golAvv!=null?`<div style="font-size:14px;font-weight:700;color:${ev.golNoi>ev.golAvv?'var(--green)':ev.golNoi<ev.golAvv?'var(--red)':'var(--yellow)'};">🏁 Risultato: ${+ev.golNoi} – ${+ev.golAvv} <span style="font-size:11px;font-weight:400;color:var(--text3);">(noi – avversaria)</span></div>`:''}${ev.marcatori?`<div style="font-size:12px;color:var(--text2);">🥅 Marcatori: ${htmlTesto(ev.marcatori)}</div>`:''}${ev.convocati?.length?`<div style="font-size:13px;">👥 Convocati: <strong>${ev.convocati.length}</strong></div>`:''}${ev.autoCorsoId?'<div style="font-size:11px;color:var(--text3);">⚡ Allenamento generato automaticamente</div>':''}${ev.note?`<div style="font-size:12px;color:var(--text2);padding:9px;background:var(--surface2);border-radius:7px;">${htmlTesto(ev.note)}</div>`:''}</div>`;
   const bc=document.getElementById('btn-evd-conv');bc.style.display=ev.tipo==='gara'?'':'none';bc.onclick=()=>{closeModal('modal-evento-detail');openConvocazioni(id);};
+  const bf=document.getElementById('btn-evd-fisr');if(bf){bf.style.display=ev.tipo==='gara'?'':'none';bf.onclick=()=>apriGestioneGaraFisr();}
   const bh2=document.getElementById('btn-evd-h2');if(bh2){bh2.style.display=ev.tipo==='gara'?'':'none';bh2.onclick=()=>{closeModal('modal-evento-detail');apriModuloH2(id);};}
   const be=document.getElementById('btn-evd-edit');be.style.display=ev.autoCorsoId?'none':'';be.onclick=()=>editEvento(id);
   const bd=document.getElementById('btn-evd-done');bd.style.display=libero?'':'none';bd.textContent=ev.fatto?'↩️ Riapri':'✅ Segna completata';bd.onclick=()=>toggleEventoFatto(id);
@@ -9533,6 +9557,7 @@ const GUIDA_VOCI=[
   {cat:'🏛️ Struttura',titolo:'Gestire le società avversarie',testo:'In Struttura → Avversari premi "+ Nuova avversaria". Inserisci società, città, sito e note organizzative; con "+ Responsabile" e "+ Struttura" aggiungi tutti i referenti (nome, ruolo, telefono, email) e i campi di gara (nome, indirizzo, note). Dalla scheda puoi chiamare, scrivere un\'email o aprire l\'indirizzo su Google Maps. La casella di ricerca trova anche responsabili e strutture.'},
   {cat:'📅 Calendario',titolo:'Collegare una gara ad avversaria e struttura',testo:'Nella gara scegli l\'Avversaria e la Struttura di gara: puoi usare le strutture dell\'avversaria (trasferta) o I nostri impianti (in casa). Il Luogo si compila da solo e resta modificabile. Il titolo della gara va scritto a mano. Se poi cambi l\'indirizzo nell\'anagrafica, le gare già salvate non cambiano: riaprile e riseleziona la struttura. I contatti dei responsabili non vengono inviati a Google Calendar.'},
   {cat:'🏆 Stagioni',titolo:'Compilare il modulo H2 dei campionati',testo:'Vai su Campionati → "+ Nuova squadra / categoria" (nome, manifestazione, serie, girone, corso collegato). Poi "+ Nuovo modulo H2": scegli una gara del calendario per precompilare data, ora, avversaria, impianto e convocati, oppure compila a mano i campi gialli. Società, codice, colori divisa (La mia struttura), cognome, nome, documento e matricola degli atleti arrivano dall\'anagrafica. Con i pulsanti 🪪 e 🏥 apri il documento di riconoscimento e la visita medica collegati in anagrafica; ⚠️ segnala dati mancanti o scaduti. "Stampa / Salva PDF" apre la pagina senza pulsanti: nella finestra di stampa scegli "Salva come PDF" oppure stampa le copie.'},
+  {cat:'📅 Calendario',titolo:'Risultato, marcatori e gestione gara FISR',testo:'Aprendo una gara dal calendario trovi il pulsante "⏱️ Gestione gara FISR": apre la piattaforma federale in una nuova scheda, dove accedi con le tue credenziali (l\'app non le salva). A partita finita, con "Modifica" inserisci Gol nostri, Gol avversari e Marcatori (testo libero): il risultato compare nel dettaglio della gara. Il risultato non si importa da solo dalla piattaforma FISR: va scritto a mano.'},
   {cat:'🏛️ Struttura',titolo:'Codice FISR e colori della divisa',testo:'In La mia struttura, accanto ad Affiliazione federale, inserisci il Codice società FISR / Skate Italia e i colori di Maglie e Pantaloni: compaiono nell\'intestazione del modulo H2.'},
   {cat:'📅 Calendario',titolo:'Sincronizzazione Google Calendar',testo:'Sincronizza in automatico, ogni ora, gli eventi, le scadenze di atleti, staff e sponsor e i compleanni (scadenze e compleanni solo come numero, senza nomi: «2 compleanni» il giorno X, i nominativi si vedono in Dashboard → Prossimi eventi) con un calendario Google (a senso unico: app → Google; le modifiche fatte su Google vengono sovrascritte). Configurazione una tantum: 1) su Google Calendar crea un calendario secondario "Spartans Manager" e, nelle sue impostazioni, condividilo con l\'email dell\'account di servizio del calendario con permesso "Apporta modifiche agli eventi" (la condivisione del calendario principale non vale per quello secondario); 2) su Google Cloud crea un secondo account di servizio per la sola lettura del database e scarica la chiave JSON; poi, nel progetto Firebase che contiene il database (non in quello dell\'account), vai in IAM → Concedi l\'accesso, inserisci l\'email di quell\'account e dagli il ruolo "Firebase Viewer" (o "Firebase Realtime Database Viewer"); 3) su GitHub, Settings → Secrets → Actions, salva le chiavi come FIREBASE_SA_JSON (lettura database) e GOOGLE_SA_JSON (calendario) e aggiungi la variabile FIREBASE_DB_URL; 4) in La mia struttura attiva la sincronizzazione, incolla l\'ID del calendario (Integra il calendario → ID calendario, termina con @group.calendar.google.com) e salva; 5) lancia il workflow una volta con "simula" attivo e controlla i conteggi, poi senza. Se il calendario smette di aggiornarsi, riattiva il workflow da Actions (GitHub spegne i job pianificati dopo circa 60 giorni senza attività nel repository). Non incollare mai le chiavi in chat o nel codice.',tag:'google calendar sincronizzazione sync calendario promemoria'},
   {cat:'💰 Amministrazione',titolo:'Saldo conto corrente e saldo cassa',testo:'Nel tab "Riepilogo" di Amministrazione, oltre al saldo totale, vedi separatamente il saldo del conto corrente e il saldo della cassa. Ogni movimento (entrata o uscita) finisce in uno dei due in base al Metodo scelto: Bonifico, Carta, POS e Altro aggiornano il conto corrente; Contanti aggiorna la cassa (un movimento senza metodo conta come cassa). Il saldo parte dai valori reali del 05/10/2026 (c/c €1.670, cassa €80) e si aggiorna con i movimenti; Se vuoi spostare un movimento da un conto all\'altro, modificalo (✏️) e cambia il Metodo. La Prima nota mostra lo stesso dettaglio per il periodo filtrato.',tag:'saldo conto corrente cassa contanti bonifico carta pos altro riepilogo metodo di pagamento'},
@@ -10269,7 +10294,7 @@ async function fbLoadData(){
       await fbSaveNow();
     }
     // Mostra changelog se versione aggiornata
-    const CURRENT_VER='6.11.1';
+    const CURRENT_VER='6.12.0';
     if(localStorage.getItem('sm_last_version')!==CURRENT_VER){
       setTimeout(()=>{
         document.getElementById('modal-changelog')?.classList.add('open');

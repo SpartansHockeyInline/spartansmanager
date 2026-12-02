@@ -2,6 +2,16 @@
 
 ---
 
+## v6.12.0 · Dicembre 2026
+
+### Novità — Gare
+- **⏱️ Gestione gara FISR**: nel dettaglio di una gara, un pulsante apre in una nuova scheda (`noopener`) la piattaforma federale per la gestione della partita da parte del cronometrista. Nessuna credenziale è salvata o inviata dall'app.
+- **Risultato e marcatori**: nuovi campi facoltativi della gara (`golNoi`, `golAvv`, `marcatori`), inseriti a mano a partita finita e mostrati nel dettaglio (verde/rosso/giallo per vittoria/sconfitta/pareggio). Campo vuoto = non inserito (mai 0 implicito); nelle voci che non sono gare vengono rimossi.
+- Compatibilità: le gare esistenti restano identiche (nessuna migrazione); in modifica gli altri campi si conservano.
+- Limiti: il risultato non si importa dalla piattaforma FISR (non ha API pubbliche); non esistono ancora statistiche aggregate su risultati e marcatori.
+
+---
+
 ## v6.11.1 · Dicembre 2026
 
 ### Novità e fix — Modulo H2
