@@ -1,12 +1,14 @@
 # Spartans Manager — istruzioni per Claude Code
 
-Gestionale web (PWA) per ASD sportive, nato per ASD Spartans Hockey Inline e commercializzato ad altre associazioni. Versione corrente: v6.9.6. Il repository è **pubblico**: non committare mai segreti, dati di tesserati, chiavi di licenza reali o nominativi.
+Gestionale web (PWA) per ASD sportive, nato per ASD Spartans Hockey Inline e commercializzato ad altre associazioni. Versione corrente: v6.12.2. Il repository è **pubblico**: non committare mai segreti, dati di tesserati, chiavi di licenza reali o nominativi.
 
-## Architettura (verificata sul codice, v6.9.6)
-- **Un solo file**: quasi tutto sta in `index.html` (~9.850 righe): HTML, CSS e un unico `<script>` principale (da riga ~3120). Nessun build, nessun bundler, nessun framework, nessun `package.json`.
+## Architettura (verificata sul codice, v6.12.2)
+- **Un solo file**: quasi tutto sta in `index.html` (~10.600 righe): HTML, CSS e un unico `<script>` principale (da riga ~3285). Nessun build, nessun bundler, nessun framework, nessun `package.json`.
 - Moduli di stampa/contratto separati: `modulo_*.html` (iscrizione, ricevuta, 730, attestato, certificato, fattura e contratto sponsor, co.co.co., incarico, duty officer, verbali CD e assemblea, ecc.). Ricevono i dati come parametri dall'app (es. `asdPec`).
 - Pagine = sezioni `id="page-<nome>"` mostrate da `showPage()`.
-- Stato globale: oggetto `DB` (soci, staff, corsi, abbonamenti, entrate/uscite, eventi, presenze, struttura, ...).
+- Stato globale: oggetto `DB` (soci, staff, corsi, abbonamenti, entrate/uscite, eventi, presenze, struttura, avversari, campionati, ...).
+- Sezioni sportive (v6.10–v6.12): `page-avversari` (`renderAvversari`, `DB.avversari`: responsabili e strutture di gara, collegati alle gare in calendario); `page-campionati` (`renderCampionati`, `DB.campionati`) con il modulo H2 Skate Italia compilabile dentro `index.html` (`apriModuloH2`, collegato alla gara); negli eventi di tipo `gara` risultato e `marcatori`, più il pulsante che apre la gestione gara FISR (`apriGestioneGaraFisr`, sito esterno).
+- Un atleta può stare in più macrogruppi (v6.9.8): non presumere un solo macrogruppo per socio.
 - Persistenza: `saveDB()` → `localStorage['spartans_db']` + `driveScheduleSave()` → Firebase Realtime Database (`spartans/data`, scritto con `set(clean(DB))` sull'intero DB). Backup automatici in `spartans/backupsAutomatici`. Contatori ricevute/fatture in `spartans/contatori/...`. Dati demo in `spartans/demo`.
 - Firebase (SDK 10.12 compat da CDN) con login Google. Esiste un utente demo (`DEMO_UID`, `_isDemo`) in sola lettura: **ogni funzione di salvataggio deve iniziare con il controllo `_isDemo`**, come `saveDB()` e le altre `save*()`.
 - Escape HTML: esiste già `htmlTesto()`; usarla invece di scriverne un'altra.
@@ -29,7 +31,7 @@ Gestionale web (PWA) per ASD sportive, nato per ASD Spartans Hockey Inline e com
 9. Niente nuove dipendenze o CDN senza motivo e senza chiederlo.
 
 ## Versione e changelog
-Per ogni rilascio aggiornare **tutti** questi punti (cercarli con `grep -n "6.9.6"`, non per numero di riga):
+Per ogni rilascio aggiornare **tutti** questi punti (cercarli con `grep -n "6.12.2"`, non per numero di riga):
 - `APP_VERSION` (inizio script principale)
 - footer `#app-footer`
 - voce in cima al modal changelog (`cl-ver`)
@@ -39,7 +41,7 @@ Per ogni rilascio aggiornare **tutti** questi punti (cercarli con `grep -n "6.9.
 - la Guida in-app se cambia un flusso utente
 - la brochure (`brochure-version-hero`, `brochure-version-footer`) solo se richiesto
 
-Messaggio di commit nello stile esistente: `v6.9.6: <sintesi in italiano>`.
+Messaggio di commit nello stile esistente: `v6.12.2: <sintesi in italiano>`.
 
 ## Come verificare (non esistono test automatici)
 - Aprire `index.html` in un browser (meglio `python -m http.server`, poi `http://localhost:8000/`) e provare il flusso toccato, con l'utente demo o dati finti. Controllare la console del browser: nessun errore.
