@@ -495,7 +495,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
     <span class="dlabel" id="drive-label">Non connesso</span>
     <span class="presence-badge" id="presence-badge" style="display:none;" onclick="mostraPresenzaDettaglio()" title="Clicca per i dettagli"></span>
   </div>
-  <div id="app-footer" onclick="document.getElementById('modal-changelog').classList.add('open')" title="Clicca per vedere il changelog">Spartans Manager · v6.12.2 · Dicembre 2026 ℹ️</div>
+  <div id="app-footer" onclick="document.getElementById('modal-changelog').classList.add('open')" title="Clicca per vedere il changelog">Spartans Manager · v6.12.3 · Dicembre 2026 ℹ️</div>
   <div class="dacts">
     <span id="live-indicator" style="display:none;font-size:11px;color:var(--blue);"><span class="live-pulse"></span>Aggiornamento...</span>
     <button onclick="driveForceSave()" id="btn-drive-save" style="display:none">💾 Salva ora</button>
@@ -1109,6 +1109,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
           <div class="field" style="flex-shrink:0;"><label>Atleta</label><select class="fsel" id="pn-socio" style="width:180px;"><option value="">Tutti</option></select></div>
           <button class="btn btn-s btn-sm" onclick="renderPrimaNota()" style="margin-bottom:2px;">🔍 Filtra</button>
           <button class="btn btn-s btn-sm" onclick="stampaPrimaNota()" style="margin-bottom:2px;">🖨️ Stampa</button>
+          <button class="btn btn-s btn-sm" onclick="esportaMovimentiPerMetodo()" style="margin-bottom:2px;" title="Esporta in CSV (Excel) entrate e uscite del periodo, raggruppate per metodo di pagamento con i subtotali">📥 Esporta per metodo</button>
         </div>
         <div id="prima-nota-content"></div>
       </div>
@@ -2124,6 +2125,11 @@ tbody td{padding:10px 13px;vertical-align:middle;}
     <div class="mh"><div class="mt">📋 Changelog — Spartans Manager</div><button class="mc" onclick="closeModal('modal-changelog')">✕</button></div>
     <div class="mb" style="max-height:70vh;overflow-y:auto;">
 
+      <div class="cl-entry">
+        <div class="cl-ver">v6.12.3 · Dicembre 2026</div>
+        <div class="cl-section">Novità — Amministrazione</div>
+        <div class="cl-item"><strong>📥 Esporta per metodo</strong> — in Amministrazione → Prima nota, un nuovo pulsante esporta in CSV (apribile con Excel) tutte le entrate e uscite del periodo filtrato, raggruppate per metodo di pagamento (Contanti, Bonifico, Carta, POS, Altro…) con totale e saldo di ogni metodo e totale generale. Rispetta i filtri Dal/Al e Atleta.</div>
+      </div>
       <div class="cl-entry">
         <div class="cl-ver">v6.12.2 · Dicembre 2026</div>
         <div class="cl-section">Fix — Dashboard</div>
@@ -3284,7 +3290,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 <input type="file" id="import-input" accept=".json" style="display:none;" onchange="handleImport(event)">
 <script>
 // ═══ DB ═══════════════════════════════════════════════════
-const APP_VERSION = 'v6.12.2 · Dicembre 2026';
+const APP_VERSION = 'v6.12.3 · Dicembre 2026';
 // Data locale 'YYYY-MM-DD' (NON UTC): toISOString() tra 00:00 e 02:00 ora italiana restituirebbe il giorno prima.
 // Usare questa per "oggi"; toISOString() resta corretto solo per i timestamp (creato, ts) e per date derivate da stringhe ISO.
 function oggiLocale(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -9374,6 +9380,60 @@ function renderPrimaNota(){
     </table></div>`;
 }
 
+// Esporta in CSV (separatore ";" e virgola decimale, per Excel in italiano)
+// entrate e uscite filtrate come la Prima nota (Dal/Al/Atleta), raggruppate per
+// metodo di pagamento, con subtotale per metodo e totale generale.
+// Raggruppamento senza distinzione di maiuscole/spazi; metodo vuoto = "Non indicato".
+function esportaMovimentiPerMetodo(){
+  const dal=document.getElementById('pn-dal')?.value||'';
+  const al=document.getElementById('pn-al')?.value||'';
+  const socioFiltro=document.getElementById('pn-socio')?.value||'';
+  const movimenti=[
+    ...(DB.entrate||[]).map(e=>({...e,tipo:'Entrata'})),
+    ...(DB.uscite||[]).map(u=>({...u,tipo:'Uscita'}))
+  ].filter(m=>{
+    if(dal&&(m.data||'')<dal)return false;
+    if(al&&(m.data||'')>al)return false;
+    if(socioFiltro&&m.socioId!==socioFiltro)return false;
+    return true;
+  });
+  if(!movimenti.length){toast('Nessun movimento da esportare nel periodo','error');return;}
+  // Cella CSV: virgolette raddoppiate e apostrofo davanti a = + - @ (evita formule in Excel)
+  const cella=v=>{let t=String(v==null?'':v).replace(/[\r\n]+/g,' ');if(/^[=+\-@\t]/.test(t))t="'"+t;return'"'+t.replace(/"/g,'""')+'"';};
+  const eur=n=>(Math.round(n*100)/100).toFixed(2).replace('.',',');
+  const gruppi=new Map();
+  movimenti.forEach(m=>{
+    const nome=String(m.metodo||'').trim()||'Non indicato';
+    const k=nome.toLowerCase();
+    if(!gruppi.has(k))gruppi.set(k,{nome,righe:[]});
+    gruppi.get(k).righe.push(m);
+  });
+  const ordinati=[...gruppi.values()].sort((a,b)=>a.nome.localeCompare(b.nome,'it'));
+  const righe=[['Metodo','Data','Tipo','Descrizione','Categoria','Atleta','Entrata','Uscita'].map(cella).join(';')];
+  let totE=0,totU=0;
+  ordinati.forEach(g=>{
+    let gE=0,gU=0;
+    g.righe.sort((a,b)=>(a.data||'').localeCompare(b.data||''));
+    g.righe.forEach(m=>{
+      const imp=parseFloat(m.importo)||0;
+      if(m.tipo==='Entrata')gE+=imp;else gU+=imp;
+      righe.push([cella(g.nome),cella(m.data?formatDate(m.data):''),cella(m.tipo),cella(m.descr||''),cella(m.cat||''),cella(m.socioNome||''),
+        m.tipo==='Entrata'?eur(imp):'',m.tipo==='Uscita'?eur(imp):''].join(';'));
+    });
+    righe.push([cella('Totale '+g.nome),'','','','','',eur(gE),eur(gU)].join(';'));
+    righe.push([cella('Saldo '+g.nome),'','','','','',eur(gE-gU),''].join(';'));
+    righe.push('');
+    totE+=gE;totU+=gU;
+  });
+  righe.push([cella('TOTALE GENERALE'),'','','','','',eur(totE),eur(totU)].join(';'));
+  righe.push([cella('SALDO GENERALE'),'','','','','',eur(totE-totU),''].join(';'));
+  const blob=new Blob(['﻿'+righe.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;
+  a.download=`movimenti_per_metodo_${dal||'inizio'}_${al||oggiLocale()}.csv`;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast(`Esportati ${movimenti.length} movimenti in ${ordinati.length} metodi`,'success');
+}
 function stampaPrimaNota(){
   const contenuto=document.getElementById('prima-nota-content')?.innerHTML||'';
   const w=window.open('','_blank');
@@ -9579,6 +9639,7 @@ const GUIDA_VOCI=[
   {cat:'📅 Calendario',titolo:'Risultato, marcatori e gestione gara FISR',testo:'Aprendo una gara dal calendario trovi il pulsante "⏱️ Gestione gara FISR": apre la piattaforma federale in una nuova scheda, dove accedi con le tue credenziali (l\'app non le salva). A partita finita, con "Modifica" inserisci Gol nostri, Gol avversari e Marcatori (testo libero): il risultato compare nel dettaglio della gara. Il risultato non si importa da solo dalla piattaforma FISR: va scritto a mano.'},
   {cat:'🏛️ Struttura',titolo:'Codice FISR e colori della divisa',testo:'In La mia struttura, accanto ad Affiliazione federale, inserisci il Codice società FISR / Skate Italia e i colori di Maglie e Pantaloni: compaiono nell\'intestazione del modulo H2.'},
   {cat:'📅 Calendario',titolo:'Sincronizzazione Google Calendar',testo:'Sincronizza in automatico, ogni ora, gli eventi, le scadenze di atleti, staff e sponsor e i compleanni (scadenze e compleanni solo come numero, senza nomi: «2 compleanni» il giorno X, i nominativi si vedono in Dashboard → Prossimi eventi) con un calendario Google (a senso unico: app → Google; le modifiche fatte su Google vengono sovrascritte). Configurazione una tantum: 1) su Google Calendar crea un calendario secondario "Spartans Manager" e, nelle sue impostazioni, condividilo con l\'email dell\'account di servizio del calendario con permesso "Apporta modifiche agli eventi" (la condivisione del calendario principale non vale per quello secondario); 2) su Google Cloud crea un secondo account di servizio per la sola lettura del database e scarica la chiave JSON; poi, nel progetto Firebase che contiene il database (non in quello dell\'account), vai in IAM → Concedi l\'accesso, inserisci l\'email di quell\'account e dagli il ruolo "Firebase Viewer" (o "Firebase Realtime Database Viewer"); 3) su GitHub, Settings → Secrets → Actions, salva le chiavi come FIREBASE_SA_JSON (lettura database) e GOOGLE_SA_JSON (calendario) e aggiungi la variabile FIREBASE_DB_URL; 4) in La mia struttura attiva la sincronizzazione, incolla l\'ID del calendario (Integra il calendario → ID calendario, termina con @group.calendar.google.com) e salva; 5) lancia il workflow una volta con "simula" attivo e controlla i conteggi, poi senza. Se il calendario smette di aggiornarsi, riattiva il workflow da Actions (GitHub spegne i job pianificati dopo circa 60 giorni senza attività nel repository). Non incollare mai le chiavi in chat o nel codice.',tag:'google calendar sincronizzazione sync calendario promemoria'},
+  {cat:'💰 Amministrazione',titolo:'Esportare i movimenti per metodo di pagamento',testo:'Vai su Amministrazione → Prima nota, imposta se vuoi Dal/Al e Atleta, poi premi "📥 Esporta per metodo". Scarichi un file CSV (si apre con Excel) con tutte le entrate e le uscite del periodo raggruppate per metodo di pagamento: per ogni metodo trovi i movimenti in ordine di data, il totale entrate/uscite e il saldo; in fondo il totale generale. I movimenti senza metodo finiscono nel gruppo "Non indicato".',tag:'esporta esportare csv excel movimenti metodo pagamento contanti bonifico carta pos prima nota'},
   {cat:'💰 Amministrazione',titolo:'Saldo conto corrente e saldo cassa',testo:'Nel tab "Riepilogo" di Amministrazione, oltre al saldo totale, vedi separatamente il saldo del conto corrente e il saldo della cassa. Ogni movimento (entrata o uscita) finisce in uno dei due in base al Metodo scelto: Bonifico, Carta, POS e Altro aggiornano il conto corrente; Contanti aggiorna la cassa (un movimento senza metodo conta come cassa). Il saldo parte dai valori reali del 05/10/2026 (c/c €1.670, cassa €80) e si aggiorna con i movimenti; Se vuoi spostare un movimento da un conto all\'altro, modificalo (✏️) e cambia il Metodo. La Prima nota mostra lo stesso dettaglio per il periodo filtrato.',tag:'saldo conto corrente cassa contanti bonifico carta pos altro riepilogo metodo di pagamento'},
   {cat:'👤 Anagrafiche',titolo:'Aggiungere un nuovo atleta',testo:'Vai su Anagrafiche → Atleti → "+ Nuovo atleta". Compila i dati nei 6 tab: Anagrafica, Sanitario, Genitori, Taglie, Pagamenti, Documenti. Il campo "Tipologia" distingue tra Atleta e Amatore.',tag:'atleta aggiungere nuovo socio'},
   {cat:'👤 Anagrafiche',titolo:'Importare atleti dal Google Form',testo:'Vai su Anagrafiche → Atleti → "📊 Sheets". Incolla il CSV esportato dal Google Form. L\'app riconosce tutte le 39 colonne e aggiorna i campi vuoti se l\'atleta esiste già.',tag:'importare csv google form sheets'},
@@ -10313,7 +10374,7 @@ async function fbLoadData(){
       await fbSaveNow();
     }
     // Mostra changelog se versione aggiornata
-    const CURRENT_VER='6.12.2';
+    const CURRENT_VER='6.12.3';
     if(localStorage.getItem('sm_last_version')!==CURRENT_VER){
       setTimeout(()=>{
         document.getElementById('modal-changelog')?.classList.add('open');

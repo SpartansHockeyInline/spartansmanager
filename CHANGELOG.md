@@ -2,6 +2,16 @@
 
 ---
 
+## v6.12.3 · Dicembre 2026
+
+### Novità — Amministrazione
+- **📥 Esporta per metodo** (tab Prima nota): scarica un CSV con tutte le entrate e uscite, raggruppate per metodo di pagamento. Per ogni metodo: movimenti in ordine di data (data, tipo, descrizione, categoria, atleta, importo in colonna Entrata o Uscita), totale e saldo; in fondo totale e saldo generali. Rispetta i filtri Dal/Al e Atleta della Prima nota.
+- Formato pensato per Excel in italiano: separatore `;`, virgola decimale, UTF-8 con BOM. Metodi uguali scritti diversamente (es. «contanti»/«Contanti») finiscono nello stesso gruppo; senza metodo → «Non indicato». Le celle che iniziano con `= + - @` sono precedute da un apostrofo per non essere eseguite come formule.
+- Nessuna modifica al formato dati, solo lettura.
+- Limiti: un unico file con i gruppi in sequenza (non un foglio per metodo); «Bonifico» e «Bonifico bancario» restano gruppi distinti.
+
+---
+
 ## v6.12.2 · Dicembre 2026
 
 ### Fix — Dashboard
